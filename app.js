@@ -12,16 +12,18 @@
 
   const $ = (id) => document.getElementById(id);
 
+  const savedFlow = window.AIStudioStorage?.load("video_flow_state", {}) || {};
   const state = {
     currentSection: 0,
-    selectedActivityCategory: "",
-    selectedActivity: "",
-    selectedActivityDetails: [],
+    selectedActivityCategory: savedFlow.selectedActivityCategory || "",
+    selectedActivity: savedFlow.selectedActivity || "",
+    selectedActivityDetails: Array.isArray(savedFlow.selectedActivityDetails) ? savedFlow.selectedActivityDetails : [],
     selectedFashionCategory: "",
     selectedClothing: [],
     selectedAccessories: [],
     references: [],
-    generatedResults: []
+    generatedResults: [],
+    editedFields: new Set()
   };
 
   const sections = [
@@ -984,7 +986,7 @@
           renderActivityCategories();
           renderActivityOptions();
           renderActivityDetailOptions();
-          renderSceneEditor();
+          syncActivityContext();
         });
       });
   }
@@ -1027,7 +1029,8 @@
 
           renderActivityOptions();
           renderActivityDetailOptions();
-          renderSceneEditor();
+          syncActivityContext();
+          saveFlowState();
         });
       });
   }
@@ -1085,6 +1088,7 @@
         const index = state.selectedActivityDetails.indexOf(detail);
         if (index >= 0) state.selectedActivityDetails.splice(index, 1);
         else state.selectedActivityDetails.push(detail);
+        saveFlowState();
         renderActivityDetailOptions();
       });
     });
@@ -1097,6 +1101,123 @@
     container.textContent = state.selectedActivityDetails.length
       ? "Pilihan aktif: " + state.selectedActivityDetails.join(" • ")
       : "Belum ada detail pilihan.";
+  }
+
+  /* =====================================================
+     SINKRONISASI KONTEKS ANTARKATEGORI
+     ===================================================== */
+  function saveFlowState() {
+    window.AIStudioStorage?.save("video_flow_state", {
+      selectedActivityCategory: state.selectedActivityCategory,
+      selectedActivity: state.selectedActivity,
+      selectedActivityDetails: state.selectedActivityDetails
+    });
+  }
+
+  function getActivityContext() {
+    const category = state.selectedActivityCategory || "Aktivitas umum";
+    const activity = state.selectedActivity || "aktivitas yang dipilih";
+    const text = (category + " " + activity).toLowerCase();
+    let outfit = "Pilih pakaian yang nyaman dan sesuai dengan kegiatan.";
+    let scene = "Tampilkan kegiatan utama secara runtut, natural, dan mudah dipahami.";
+    let camera = "Kamera mengikuti kegiatan secara stabil dan natural.";
+    let audio = "Gunakan suara lingkungan yang relevan dengan kegiatan.";
+    let duration = "12 seconds";
+    let aspect = "9:16 vertical";
+    let fps = "30 FPS";
+    let cameraMove = "Kamera mengikuti karakter";
+
+    if (/olahraga|berlari|yoga|fitness|bersepeda|peregangan/.test(text)) {
+      outfit = "Gunakan pakaian olahraga yang sesuai, nyaman, dan tidak berubah sepanjang video.";
+      scene = "Awali dengan persiapan, tampilkan gerakan olahraga utama, lalu akhiri dengan pendinginan atau jeda natural.";
+      camera = "Gunakan framing yang memperlihatkan gerakan tubuh secara utuh dan tetap menjaga karakter di dalam frame.";
+      audio = "Utamakan suara lingkungan dan suara gerakan olahraga; musik latar bersifat opsional.";
+      duration = "15 seconds"; fps = "60 FPS"; cameraMove = "Tracking dari samping";
+    } else if (/pekerjaan|pendidikan|bekerja|mengetik|belajar|presentasi|rapat/.test(text)) {
+      outfit = "Gunakan pakaian rapi dan sesuai suasana kerja atau belajar.";
+      scene = "Tampilkan persiapan alat, fokus pada pekerjaan utama, interaksi dengan objek kerja, lalu penutup natural.";
+      camera = "Gunakan komposisi stabil, medium shot, dan close-up seperlunya pada aktivitas tangan atau objek.";
+      audio = "Utamakan suara aktivitas seperti mengetik, membalik halaman, atau suasana ruang kerja.";
+      cameraMove = "Kamera statis";
+    } else if (/rumah|memasak|makan|tidur|membersihkan|televisi|membaca|bersantai/.test(text)) {
+      outfit = "Gunakan pakaian rumahan yang nyaman dan sesuai kegiatan di dalam rumah.";
+      scene = "Tampilkan urutan kegiatan rumah secara alami dengan interaksi yang jelas terhadap benda di sekitar.";
+      camera = "Gunakan kamera stabil dengan framing natural seperti video lifestyle.";
+      audio = "Gunakan suara lingkungan rumah dan suara aktivitas yang relevan.";
+      cameraMove = "Kamera statis";
+    } else if (/luar|berjalan|berbelanja|taman|kendaraan|pemandangan|perjalanan|liburan|wisata|pantai|hotel/.test(text)) {
+      outfit = "Gunakan pakaian yang sesuai lokasi, cuaca, dan kegiatan luar ruangan.";
+      scene = "Tampilkan lingkungan, perpindahan karakter, interaksi dengan lokasi atau objek, dan penutup kegiatan.";
+      camera = "Gunakan framing yang memperlihatkan karakter sekaligus lingkungan sekitar.";
+      audio = "Gunakan ambience lokasi seperti suasana jalan, taman, toko, atau pantai sesuai konteks.";
+      cameraMove = "Tracking dari depan";
+    } else if (/sosial|hiburan|mengobrol|teman|kafe|berfoto|bermain/.test(text)) {
+      outfit = "Gunakan pakaian casual atau sesuai suasana sosial dan tempat kegiatan.";
+      scene = "Tampilkan interaksi sosial, ekspresi wajah, gestur tangan, dan respons natural.";
+      audio = "Gunakan ambience tempat dan dialog natural bila diperlukan.";
+      cameraMove = "Tracking dari depan";
+    }
+    if (/berenang/.test(text)) outfit = "Gunakan pakaian renang yang sesuai dan tetap konsisten sepanjang klip.";
+    if (/berlari|bersepeda|berjalan/.test(text)) duration = "15 seconds";
+    return { category, activity, outfit, scene, camera, audio, duration, aspect, fps, cameraMove };
+  }
+
+  function ensureContextPanels() {
+    [
+      ["section-fashion","videoFashionContext"],
+      ["section-adegan","videoSceneContext"],
+      ["section-kamera","videoCameraContext"],
+      ["section-audio","videoAudioContext"],
+      ["section-pengaturan","videoSettingsContext"]
+    ].forEach(([sectionId,id]) => {
+      const section = $(sectionId);
+      if (!section || $(id)) return;
+      const panel = document.createElement("div");
+      panel.id = id;
+      panel.className = "field-description activity-context-panel";
+      panel.style.cssText = "margin:12px 0 18px;padding:12px 14px;border:1px solid rgba(160,130,255,.35);border-radius:10px;background:rgba(120,90,220,.08);line-height:1.6";
+      const heading = section.querySelector(".section-heading");
+      if (heading?.nextSibling) section.insertBefore(panel,heading.nextSibling);
+      else section.prepend(panel);
+    });
+  }
+
+  function syncActivityContext() {
+    const c = getActivityContext();
+    ensureContextPanels();
+    const notes = {
+      videoFashionContext: ["Konteks pakaian",c.outfit],
+      videoSceneContext: ["Arah adegan",c.scene],
+      videoCameraContext: ["Arah kamera",c.camera],
+      videoAudioContext: ["Arah audio",c.audio],
+      videoSettingsContext: ["Saran pengaturan",`Durasi ${c.duration} · Rasio ${c.aspect} · ${c.fps}`]
+    };
+    Object.entries(notes).forEach(([id,[label,detail]]) => {
+      if ($(id)) $(id).textContent = `${label} — ${c.category} / ${c.activity}. ${detail}`;
+    });
+    const defaults = {cameraMovement:c.cameraMove,videoDuration:c.duration,videoAspect:c.aspect,videoFPS:c.fps};
+    Object.entries(defaults).forEach(([id,value]) => {
+      const field = $(id);
+      if (field && !state.editedFields.has(id) && [...field.options].some(o=>o.value===value)) field.value=value;
+    });
+    document.querySelectorAll('#sceneEditor [data-field="action"]').forEach(field => {
+      if (!state.editedFields.has("scene-action")) field.value="Melakukan aktivitas utama";
+    });
+    const intensity=$("movementIntensity");
+    if(intensity&&!state.editedFields.has("movementIntensity")) intensity.value=/olahraga/i.test(c.category)?"Gerakan aktif dan energik":"Gerakan santai dan natural";
+    const audio=$("audioMode");
+    if(audio&&!state.editedFields.has("audioMode")) audio.value=/sosial|pekerjaan|pendidikan/i.test(c.category)?"Suara lingkungan dan aktivitas":"Audio lengkap sesuai aktivitas";
+    saveFlowState();
+  }
+
+  function initContextSync() {
+    document.addEventListener("change",event=>{
+      if(event.target?.id) state.editedFields.add(event.target.id);
+      if(event.target?.matches?.('#sceneEditor [data-field="action"]')) state.editedFields.add("scene-action");
+    });
+    document.addEventListener("input",event=>{
+      if(event.target?.id) state.editedFields.add(event.target.id);
+    });
   }
 
   /* =====================================================
@@ -1290,11 +1411,11 @@
      ===================================================== */
 
   function buildFashionPrompt() {
+    const context = getActivityContext();
     if (!state.selectedClothing.length) {
-      return "Wear natural, activity-appropriate clothing.";
+      return context.outfit + " Keep the outfit visually consistent throughout the clip.";
     }
-
-    return state.selectedClothing.map(item => [
+    const selected = state.selectedClothing.map(item => [
       item.name,
       item.color && `${item.color} color`,
       item.material && `${item.material} material`,
@@ -1302,6 +1423,7 @@
       item.cut && `${item.cut} cut`,
       item.custom
     ].filter(Boolean).join(", ")).join("; ");
+    return selected + ". " + context.outfit;
   }
 
   function buildAccessoryPrompt() {
@@ -1747,6 +1869,7 @@ ${result.negative}
 
   function init() {
     initNavigation();
+    initContextSync();
 
     initCharacter();
 
@@ -1761,6 +1884,7 @@ ${result.negative}
     ensureAccessoryUI();
 
     renderSceneEditor();
+    syncActivityContext();
 
     $("videoReferenceUpload")?.addEventListener(
       "change",
