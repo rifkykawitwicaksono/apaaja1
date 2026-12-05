@@ -142,9 +142,16 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Detail Aktivitas Tambahan</label>
-                    <textarea id="activityDetails"
-                        placeholder="Jelaskan aktivitas secara lebih spesifik..."></textarea>
+                    <label>Detail Aktivitas Tambahan — Bisa Pilih Beberapa</label>
+                    <p class="field-description">Pilih gerakan atau tindakan yang ingin terlihat. Daftar pilihan menyesuaikan aktivitas utama.</p>
+                    <div id="activityDetailOptions" class="option-grid">
+                        <p class="empty-message">Pilih aktivitas utama terlebih dahulu.</p>
+                    </div>
+                    <div id="selectedActivityDetails" class="field-description">Belum ada detail pilihan.</div>
+                </div>
+                <div class="form-group">
+                    <label>Tambahan Sendiri (Opsional)</label>
+                    <textarea id="activityCustomDetails" placeholder="Tulis detail lain yang belum tersedia. Contoh: setelah mengaduk masakan, karakter mencicipi sedikit lalu tersenyum..."></textarea>
                 </div>
 
                 <div class="form-group">
