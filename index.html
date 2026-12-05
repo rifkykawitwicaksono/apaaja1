@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#100d1c">
+    <title>AI Video Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">V</div>
+                <div>
+                    <h1>AI VIDEO STUDIO</h1>
+                    <p>Generator Prompt Video Profesional</p>
+                </div>
+            </div>
+
+            <div class="header-badge">
+                CHARACTER CONSISTENCY
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <section class="welcome-section">
+                <div>
+                    <span class="section-eyebrow">VIDEO PROMPT GENERATOR</span>
+                    <h2>Bangun Cerita Visualmu</h2>
+                    <p>
+                        Atur karakter, aktivitas, gerakan, kamera,
+                        suasana, dan audio untuk menghasilkan prompt video.
+                    </p>
+                </div>
+            </section>
+
+            <nav class="step-navigation" id="stepNavigation">
+                <button class="step-button active" data-section="profil">
+                    <span>01</span> Profil
+                </button>
+                <button class="step-button" data-section="aktivitas">
+                    <span>02</span> Aktivitas
+                </button>
+                <button class="step-button" data-section="fashion">
+                    <span>03</span> Pakaian
+                </button>
+                <button class="step-button" data-section="adegan">
+                    <span>04</span> Adegan
+                </button>
+                <button class="step-button" data-section="kamera">
+                    <span>05</span> Kamera
+                </button>
+                <button class="step-button" data-section="audio">
+                    <span>06</span> Audio
+                </button>
+                <button class="step-button" data-section="pengaturan">
+                    <span>07</span> Pengaturan
+                </button>
+                <button class="step-button" data-section="hasil">
+                    <span>08</span> Hasil Prompt
+                </button>
+            </nav>
+
+            <!-- 01 PROFIL KARAKTER -->
+            <section class="studio-section active" id="section-profil">
+                <div class="section-heading">
+                    <span class="section-number">01</span>
+                    <div>
+                        <h2>Profil Karakter</h2>
+                        <p>Identitas permanen karakter yang digunakan dalam video.</p>
+                    </div>
+                </div>
+
+                <div class="character-card">
+                    <div class="character-avatar">AI</div>
+                    <div class="character-information">
+                        <h3>Karakter Utama</h3>
+                        <p id="characterIdentity">
+                            Memuat identitas karakter...
+                        </p>
+                        <span class="status-label">IDENTITAS AKTIF</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Foto Referensi Karakter</label>
+                    <input type="file" id="videoReferenceUpload"
+                        accept="image/*">
+                    <p class="field-description">
+                        Gunakan foto referensi yang sama untuk membantu
+                        menjaga konsistensi karakter.
+                    </p>
+                    <div id="videoReferencePreview" class="reference-preview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Fase Siklus Karakter (Opsional)</label>
+                    <select id="cyclePhase">
+                        <option value="">Tidak ditentukan</option>
+                        <option value="Menstruasi">Menstruasi</option>
+                        <option value="Folikuler">Folikuler</option>
+                        <option value="Ovulasi">Ovulasi</option>
+                        <option value="Luteal">Luteal</option>
+                    </select>
+                    <p class="field-description">
+                        Pengaturan naratif opsional untuk karakter fiksi.
+                        Bukan prediksi atau diagnosis medis.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label>Catatan Kondisi Karakter</label>
+                    <textarea id="characterCondition"
+                        placeholder="Contoh: karakter terlihat segar, santai, dan bersemangat..."></textarea>
+                </div>
+            </section>
+
+            <!-- 02 AKTIVITAS -->
+            <section class="studio-section" id="section-aktivitas">
+                <div class="section-heading">
+                    <span class="section-number">02</span>
+                    <div>
+                        <h2>Aktivitas Karakter</h2>
+                        <p>Pilih kegiatan utama yang akan dilakukan karakter.</p>
+                    </div>
+                </div>
+
+                <div id="activityCategories" class="category-grid"></div>
+
+                <div class="form-group">
+                    <label>Aktivitas</label>
+                    <div id="activityOptions" class="option-grid">
+                        <p class="empty-message">
+                            Pilih kategori aktivitas terlebih dahulu.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Detail Aktivitas Tambahan</label>
+                    <textarea id="activityDetails"
+                        placeholder="Jelaskan aktivitas secara lebih spesifik..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Intensitas Gerakan</label>
+                    <select id="movementIntensity">
+                        <option value="Gerakan sangat lembut dan minimal">Sangat lembut</option>
+                        <option value="Gerakan santai dan natural" selected>Santai</option>
+                        <option value="Gerakan normal dan realistis">Normal</option>
+                        <option value="Gerakan aktif dan energik">Aktif</option>
+                        <option value="Gerakan cepat dan dinamis">Dinamis</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 03 PAKAIAN -->
+            <section class="studio-section" id="section-fashion">
+                <div class="section-heading">
+                    <span class="section-number">03</span>
+                    <div>
+                        <h2>Pakaian & Aksesori</h2>
+                        <p>Gunakan database fashion yang sama dengan AI Image Studio.</p>
+                    </div>
+                </div>
+
+                <div id="videoFashionCategories" class="category-grid"></div>
+
+                <div class="form-group">
+                    <label>Jenis Pakaian</label>
+                    <div id="videoFashionOptions" class="option-grid">
+                        <p class="empty-message">Pilih kategori pakaian.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Pakaian Terpilih</label>
+                    <div id="videoSelectedFashion" class="selected-list">
+                        Belum ada pakaian dipilih.
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Aksesori</label>
+                    <textarea id="videoAccessories"
+                        placeholder="Contoh: kalung sederhana, jam tangan, tas selempang..."></textarea>
+                </div>
+            </section>
+
+            <!-- 04 ADEGAN -->
+            <section class="studio-section" id="section-adegan">
+                <div class="section-heading">
+                    <span class="section-number">04</span>
+                    <div>
+                        <h2>Pengaturan Adegan</h2>
+                        <p>Susun urutan gerakan karakter dalam satu klip video.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mode Pengaturan Adegan</label>
+                    <select id="sceneMode">
+                        <option value="Otomatis">Otomatis</option>
+                        <option value="Manual">Manual</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Jumlah Adegan</label>
+                    <select id="sceneCount">
+                        <option value="3">3 Adegan</option>
+                        <option value="4" selected>4 Adegan</option>
+                    </select>
+                </div>
+
+                <div id="sceneEditor" class="scene-editor"></div>
+
+                <div class="form-group">
+                    <label>Transisi Antaradegan</label>
+                    <select id="sceneTransition">
+                        <option value="Transisi halus dan natural">Halus</option>
+                        <option value="Potongan langsung yang rapi">Cut langsung</option>
+                        <option value="Transisi fade">Fade</option>
+                        <option value="Transisi sinematik">Sinematik</option>
+                        <option value="Transisi otomatis sesuai konteks">Otomatis</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Lokasi Adegan</label>
+                    <input id="videoLocation"
+                        placeholder="Contoh: dapur modern minimalis">
+                </div>
+
+                <div class="form-group">
+                    <label>Waktu & Suasana</label>
+                    <input id="videoAtmosphere"
+                        placeholder="Contoh: pagi hari, cahaya matahari lembut">
+                </div>
+            </section>
+
+            <!-- 05 KAMERA -->
+            <section class="studio-section" id="section-kamera">
+                <div class="section-heading">
+                    <span class="section-number">05</span>
+                    <div>
+                        <h2>Kamera & Visual</h2>
+                        <p>Atur pergerakan kamera dan tampilan video.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Gerakan Kamera</label>
+                    <select id="cameraMovement">
+                        <option value="Kamera statis">Kamera statis</option>
+                        <option value="Kamera mengikuti karakter">Follow</option>
+                        <option value="Zoom in perlahan">Zoom in</option>
+                        <option value="Zoom out perlahan">Zoom out</option>
+                        <option value="Pan ke kiri">Pan kiri</option>
+                        <option value="Pan ke kanan">Pan kanan</option>
+                        <option value="Tracking dari depan">Tracking depan</option>
+                        <option value="Tracking dari belakang">Tracking belakang</option>
+                        <option value="Tracking dari samping">Tracking samping</option>
+                        <option value="Orbit mengelilingi karakter">Orbit</option>
+                        <option value="Crane kamera naik">Crane naik</option>
+                        <option value="Crane kamera turun">Crane turun</option>
+                        <option value="Gerakan kamera sinematik otomatis">Sinematik otomatis</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Sudut Kamera</label>
+                    <select id="videoCameraAngle">
+                        <option value="Eye-level angle">Eye level</option>
+                        <option value="Low angle">Low angle</option>
+                        <option value="High angle">High angle</option>
+                        <option value="Bird's-eye view">Bird's-eye</option>
+                        <option value="Worm's-eye view">Worm's-eye</option>
+                        <option value="Three-quarter angle">Three-quarter</option>
+                        <option value="Side angle">Samping</option>
+                        <option value="Front angle">Depan</option>
+                        <option value="Over-the-shoulder angle">Over the shoulder</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Kecepatan Gerakan</label>
+                    <select id="videoMotionSpeed">
+                        <option value="Slow motion">Slow motion</option>
+                        <option value="Gerakan lambat">Lambat</option>
+                        <option value="Kecepatan natural dan realistis" selected>Natural</option>
+                        <option value="Gerakan cepat">Cepat</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Gaya Visual</label>
+                    <select id="videoVisualStyle">
+                        <option value="Photorealistic">Photorealistic</option>
+                        <option value="Ultra realistic">Ultra realistic</option>
+                        <option value="Cinematic">Cinematic</option>
+                        <option value="Professional video production">Professional</option>
+                        <option value="Natural documentary style">Dokumenter natural</option>
+                        <option value="Lifestyle vlog style">Lifestyle vlog</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Pencahayaan</label>
+                    <select id="videoLighting">
+                        <option value="Natural lighting">Natural</option>
+                        <option value="Cinematic lighting">Cinematic</option>
+                        <option value="Professional studio lighting">Studio</option>
+                        <option value="Dramatic lighting">Dramatis</option>
+                        <option value="Soft lighting">Lembut</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- 06 AUDIO -->
+            <section class="studio-section" id="section-audio">
+                <div class="section-heading">
+                    <span class="section-number">06</span>
+                    <div>
+                        <h2>Audio & Suara</h2>
+                        <p>Susun instruksi suara dan audio untuk video.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mode Audio</label>
+                    <select id="audioMode">
+                        <option value="Tanpa audio">Tanpa audio</option>
+                        <option value="Suara lingkungan dan aktivitas">Suara lingkungan</option>
+                        <option value="Musik latar">Musik latar</option>
+                        <option value="Suara karakter">Suara karakter</option>
+                        <option value="Musik dan suara lingkungan">Musik + lingkungan</option>
+                        <option value="Audio lengkap sesuai aktivitas">Audio lengkap</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Suara Karakter</label>
+                    <select id="characterVoice">
+                        <option value="Tanpa suara karakter">Tidak ada</option>
+                        <option value="Berbicara natural">Berbicara</option>
+                        <option value="Tertawa natural">Tertawa</option>
+                        <option value="Bernapas secara natural">Pernapasan</option>
+                        <option value="Bersenandung lembut">Bersenandung</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Bahasa Suara</label>
+                    <select id="voiceLanguage">
+                        <option value="Bahasa Indonesia">Indonesia</option>
+                        <option value="English">Inggris</option>
+                        <option value="Japanese">Jepang</option>
+                        <option value="Korean">Korea</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Dialog atau Ucapan</label>
+                    <textarea id="videoDialogue"
+                        placeholder="Tulis dialog karakter jika diperlukan..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Musik / Suasana Audio</label>
+                    <textarea id="audioDetails"
+                        placeholder="Contoh: musik akustik lembut dan suara aktivitas dapur..."></textarea>
+                </div>
+            </section>
+
+            <!-- 07 PENGATURAN -->
+            <section class="studio-section" id="section-pengaturan">
+                <div class="section-heading">
+                    <span class="section-number">07</span>
+                    <div>
+                        <h2>Pengaturan Video</h2>
+                        <p>Tentukan format, kualitas, dan konsistensi video.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Durasi Klip</label>
+                    <select id="videoDuration">
+                        <option value="10 seconds">10 detik</option>
+                        <option value="12 seconds" selected>12 detik</option>
+                        <option value="15 seconds">15 detik</option>
+                    </select>
+                    <p class="field-description">
+                        Satu prompt menghasilkan instruksi untuk satu klip.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label>Resolusi</label>
+                    <select id="videoResolution">
+                        <option value="720p">720p</option>
+                        <option value="1080p" selected>1080p</option>
+                        <option value="2K">2K</option>
+                        <option value="4K">4K</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Rasio Aspek</label>
+                    <select id="videoAspect">
+                        <option value="9:16 vertical">9:16 - Vertikal</option>
+                        <option value="16:9 horizontal">16:9 - Horizontal</option>
+                        <option value="1:1 square">1:1 - Persegi</option>
+                        <option value="4:5 portrait">4:5 - Portrait</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Frame Rate</label>
+                    <select id="videoFPS">
+                        <option value="24 FPS">24 FPS</option>
+                        <option value="25 FPS">25 FPS</option>
+                        <option value="30 FPS" selected>30 FPS</option>
+                        <option value="50 FPS">50 FPS</option>
+                        <option value="60 FPS">60 FPS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Detail Visual</label>
+                    <select id="videoDetail">
+                        <option value="Standard visual details">Standar</option>
+                        <option value="High visual details">Tinggi</option>
+                        <option value="Very high visual details">Sangat tinggi</option>
+                        <option value="Ultra detailed visual quality">Ultra</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Jumlah Variasi Prompt</label>
+                    <select id="videoVariations">
+                        <option value="1">1 Variasi</option>
+                        <option value="2">2 Variasi</option>
+                        <option value="3" selected>3 Variasi</option>
+                        <option value="5">5 Variasi</option>
+                        <option value="10">10 Variasi</option>
+                        <option value="20">20 Variasi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Instruksi Tambahan</label>
+                    <textarea id="videoExtraInstructions"
+                        placeholder="Masukkan instruksi tambahan untuk hasil video..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Negative Prompt Tambahan</label>
+                    <textarea id="videoNegativeExtra"
+                        placeholder="Masukkan hal yang harus dihindari..."></textarea>
+                </div>
+            </section>
+
+            <!-- 08 HASIL -->
+            <section class="studio-section" id="section-hasil">
+                <div class="section-heading">
+                    <span class="section-number">08</span>
+                    <div>
+                        <h2>Hasil Prompt</h2>
+                        <p>Prompt video dan negative prompt siap disalin.</p>
+                    </div>
+                </div>
+
+                <div class="generate-panel">
+                    <h3>Siap Membuat Prompt?</h3>
+                    <p>
+                        Semua pengaturan yang telah kamu pilih akan
+                        dirangkai menjadi instruksi video berbahasa Inggris.
+                    </p>
+                    <button id="generateVideoPrompt" class="primary-button">
+                        Buat Prompt Video
+                    </button>
+                </div>
+
+                <div id="videoPromptResults"></div>
+
+                <div class="export-actions">
+                    <button id="copyAllVideoPrompts" class="secondary-button">
+                        Salin Semua Prompt
+                    </button>
+                    <button id="downloadVideoPrompts" class="secondary-button">
+                        Unduh TXT
+                    </button>
+                </div>
+            </section>
+
+            <div class="navigation-actions">
+                <button id="previousSection" class="secondary-button">
+                    Sebelumnya
+                </button>
+                <button id="nextSection" class="primary-button">
+                    Berikutnya
+                </button>
+            </div>
+
+        </main>
+
+        <footer class="app-footer">
+            <p>AI VIDEO STUDIO · PROMPT GENERATOR</p>
+            <span>Character consistency · Creative control</span>
+        </footer>
+
+    </div>
+
+    <script src="../shared/fashion-database.js"></script>
+    <script src="../shared/character.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
