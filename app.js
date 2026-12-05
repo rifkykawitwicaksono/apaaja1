@@ -1496,6 +1496,7 @@ ${detail}.
      ===================================================== */
 
   function buildMainPrompt(variation = 0) {
+    const context = getActivityContext();
     const phase = getValue("cyclePhase");
 
     const phaseNote = phase
@@ -1554,6 +1555,8 @@ ${detail}.
 
       "SCENE SEQUENCE:",
 
+      context.scene,
+
       buildScenePrompt(variation),
 
       "",
@@ -1567,6 +1570,8 @@ ${detail}.
       "",
 
       "CAMERA:",
+
+      context.camera,
 
       `Camera movement: ${getValue("cameraMovement", "Kamera statis")}.`,
 
@@ -1594,6 +1599,8 @@ ${detail}.
 
       "AUDIO:",
 
+      context.audio,
+
       `Audio mode: ${getValue("audioMode", "Tanpa audio")}.`,
 
       `Character voice: ${getValue("characterVoice", "Tanpa suara karakter")}.`,
@@ -1612,7 +1619,8 @@ ${detail}.
 
       `Scene transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
 
-      `Clip duration: ${getValue("videoDuration", "12 seconds")}.`,
+      `Clip duration: ${getValue("videoDuration", context.duration)}.`,
+      `Activity context: ${context.category}; ${context.activity}. Keep clothing, scene, camera, audio and clip settings coherent with this activity.`
 
       phaseNote,
 
