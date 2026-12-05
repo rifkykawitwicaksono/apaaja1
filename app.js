@@ -16,6 +16,7 @@
     currentSection: 0,
     selectedActivityCategory: "",
     selectedActivity: "",
+    selectedActivityDetails: [],
     selectedFashionCategory: "",
     selectedClothing: [],
     selectedAccessories: [],
@@ -977,10 +978,12 @@
 
           if (!category.activities.includes(state.selectedActivity)) {
             state.selectedActivity = "";
+            state.selectedActivityDetails = [];
           }
 
           renderActivityCategories();
           renderActivityOptions();
+          renderActivityDetailOptions();
           renderSceneEditor();
         });
       });
@@ -1020,11 +1023,80 @@
       .forEach(button => {
         button.addEventListener("click", () => {
           state.selectedActivity = button.dataset.act;
+          state.selectedActivityDetails = [];
 
           renderActivityOptions();
+          renderActivityDetailOptions();
           renderSceneEditor();
         });
       });
+  }
+
+  const ACTIVITY_DETAIL_OPTIONS = {
+    "Memasak":["Mengambil bahan makanan","Mencuci sayuran","Memotong bahan makanan","Menyiapkan bumbu","Mengaduk masakan","Mencicipi masakan","Menyajikan makanan"],
+    "Makan":["Mengambil makanan dengan sendok","Menyuapkan makanan","Mengunyah secara natural","Minum dari gelas","Menikmati makanan"],
+    "Berjalan":["Melangkah perlahan","Mengayunkan tangan natural","Melihat ke sekitar","Sesekali menoleh","Berhenti sejenak"],
+    "Berbelanja":["Melihat-lihat barang","Memilih produk","Mengambil barang dari rak","Memeriksa label","Memasukkan barang ke keranjang","Membayar di kasir"],
+    "Mengetik":["Membuka laptop","Mengetik dengan kedua tangan","Menggunakan touchpad","Melihat layar dengan fokus","Berhenti untuk berpikir"],
+    "Bekerja":["Memeriksa dokumen","Menulis catatan","Membaca berkas","Menggunakan komputer","Berdiskusi"],
+    "Belajar":["Membuka buku pelajaran","Membaca materi","Menulis catatan","Menggarisbawahi teks","Memeriksa hasil latihan"],
+    "Membaca":["Membuka halaman","Membalik halaman","Membaca dengan fokus","Menandai bagian penting"],
+    "Berlari":["Mulai berlari perlahan","Mengayunkan lengan","Menjaga ritme langkah","Mempercepat langkah","Memperlambat lari"],
+    "Yoga":["Mengatur posisi tubuh","Mengangkat kedua tangan","Melakukan pose yoga","Menjaga keseimbangan","Mengatur pernapasan"],
+    "Bersepeda":["Memegang setang","Mengayuh pedal","Melihat arah jalan","Mengatur kecepatan"],
+    "Fitness":["Mengatur posisi latihan","Mengangkat beban","Melakukan repetisi","Mengatur napas","Beristirahat sejenak"],
+    "Mengobrol":["Memulai percakapan","Menggerakkan tangan saat berbicara","Tersenyum","Mengangguk saat mendengarkan","Tertawa ringan"],
+    "Berfoto":["Mengangkat ponsel","Mengatur posisi tubuh","Melihat kamera","Mengubah pose","Tersenyum ke kamera"],
+    "Berenang":["Masuk ke kolam perlahan","Menggerakkan kedua tangan","Mengayunkan kaki","Mengapung santai"],
+    "Bangun tidur":["Membuka mata perlahan","Meregangkan tubuh","Duduk di tepi tempat tidur","Merapikan rambut","Mengambil ponsel"],
+    "Merapikan tempat tidur":["Melipat selimut","Menarik seprai","Menata bantal","Merapikan selimut"],
+    "Membersihkan rumah":["Menyapu lantai","Mengepel lantai","Mengelap meja","Merapikan barang"],
+    "Menonton televisi":["Duduk menghadap televisi","Mengambil remote","Mengganti saluran","Tersenyum melihat tayangan"],
+    "Nongkrong di kafe":["Duduk di meja kafe","Melihat menu","Memesan minuman","Mengangkat cangkir","Menikmati suasana"],
+    "Bertemu teman":["Menyapa teman","Melambaikan tangan","Berjabat tangan","Mengobrol bersama"],
+    "Berwisata":["Mengamati tempat wisata","Berjalan menjelajah","Mengambil foto","Membaca papan informasi"],
+    "Berjalan di pantai":["Berjalan di pasir","Memandang laut","Menyentuh air laut","Mengibaskan rambut tertiup angin"]
+  };
+
+  function renderActivityDetailOptions() {
+    const container = $("activityDetailOptions");
+    if (!container) return;
+    if (!state.selectedActivity) {
+      container.innerHTML = '<p class="empty-message">Pilih aktivitas utama terlebih dahulu.</p>';
+      renderSelectedActivityDetails();
+      return;
+    }
+    const key = Object.keys(ACTIVITY_DETAIL_OPTIONS).find(item =>
+      state.selectedActivity.toLowerCase().includes(item.toLowerCase())
+    );
+    const options = ACTIVITY_DETAIL_OPTIONS[key] || [
+      "Memulai aktivitas secara perlahan",
+      "Menggunakan tangan untuk berinteraksi dengan objek",
+      "Melihat objek yang sedang digunakan",
+      "Mengubah posisi tubuh secara natural",
+      "Mengakhiri aktivitas dengan gerakan lembut"
+    ];
+    container.innerHTML = options.map(detail => `
+      <button type="button" class="option-card ${state.selectedActivityDetails.includes(detail) ? "selected" : ""}" data-activity-detail="${escapeHTML(detail)}">${escapeHTML(detail)}</button>
+    `).join("");
+    container.querySelectorAll("[data-activity-detail]").forEach(button => {
+      button.addEventListener("click", () => {
+        const detail = button.dataset.activityDetail;
+        const index = state.selectedActivityDetails.indexOf(detail);
+        if (index >= 0) state.selectedActivityDetails.splice(index, 1);
+        else state.selectedActivityDetails.push(detail);
+        renderActivityDetailOptions();
+      });
+    });
+    renderSelectedActivityDetails();
+  }
+
+  function renderSelectedActivityDetails() {
+    const container = $("selectedActivityDetails");
+    if (!container) return;
+    container.textContent = state.selectedActivityDetails.length
+      ? "Pilihan aktif: " + state.selectedActivityDetails.join(" • ")
+      : "Belum ada detail pilihan.";
   }
 
   /* =====================================================
@@ -1329,7 +1401,12 @@ ${detail}.
 
       `Main activity: ${state.selectedActivity || "Natural everyday activity"}.`,
 
-      getValue("activityDetails"),
+      state.selectedActivityDetails.length
+        ? "Additional selected actions: " + state.selectedActivityDetails.join(", ") + "."
+        : "",
+      getValue("activityCustomDetails")
+        ? "Additional custom activity details: " + getValue("activityCustomDetails")
+        : "",
 
       "",
 
@@ -1675,6 +1752,7 @@ ${result.negative}
 
     renderActivityCategories();
     renderActivityOptions();
+    renderActivityDetailOptions();
 
     renderFashionCategories();
     renderFashionOptions();
