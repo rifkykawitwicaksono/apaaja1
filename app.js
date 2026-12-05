@@ -1628,7 +1628,7 @@ ${detail}.
       `Scene transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
 
       `Clip duration: ${getValue("videoDuration", context.duration)}.`,
-      `Activity context: ${context.category}; ${context.activity}. Keep clothing, scene, camera, audio and clip settings coherent with this activity.`
+      `Activity context: ${context.category}; ${context.activity}. Keep clothing, scene, camera, audio and clip settings coherent with this activity.`,
 
       phaseNote,
 
