@@ -1200,8 +1200,16 @@
       const field = $(id);
       if (field && !state.editedFields.has(id) && [...field.options].some(o=>o.value===value)) field.value=value;
     });
-    document.querySelectorAll('#sceneEditor [data-field="action"]').forEach(field => {
-      if (!state.editedFields.has("scene-action")) field.value="Melakukan aktivitas utama";
+    const sceneDefaults = {
+      action: "Melakukan aktivitas utama",
+      body: /olahraga/i.test(c.category) ? "Gerakan aktif dan energik" : (/luar/i.test(c.category) ? "Berjalan natural" : "Berdiri santai"),
+      hands: /pekerjaan|pendidikan/i.test(c.category) ? "Melakukan aktivitas dengan jari secara natural" : "Mengambil objek",
+      gaze: "Melihat ke arah aktivitas"
+    };
+    Object.entries(sceneDefaults).forEach(([key,value]) => {
+      document.querySelectorAll('#sceneEditor [data-field="' + key + '"]').forEach(field => {
+        if (!state.editedFields.has("scene-" + key) && [...field.options].some(option => option.value === value)) field.value = value;
+      });
     });
     const intensity=$("movementIntensity");
     if(intensity&&!state.editedFields.has("movementIntensity")) intensity.value=/olahraga/i.test(c.category)?"Gerakan aktif dan energik":"Gerakan santai dan natural";
@@ -1213,7 +1221,7 @@
   function initContextSync() {
     document.addEventListener("change",event=>{
       if(event.target?.id) state.editedFields.add(event.target.id);
-      if(event.target?.matches?.('#sceneEditor [data-field="action"]')) state.editedFields.add("scene-action");
+      if(event.target?.matches?.('#sceneEditor [data-field]')) state.editedFields.add("scene-" + event.target.dataset.field);
     });
     document.addEventListener("input",event=>{
       if(event.target?.id) state.editedFields.add(event.target.id);
@@ -1909,7 +1917,10 @@ ${result.negative}
 
     $("sceneCount")?.addEventListener(
       "change",
-      renderSceneEditor
+      () => {
+        renderSceneEditor();
+        syncActivityContext();
+      }
     );
 
     $("generateVideoPrompt")?.addEventListener(
