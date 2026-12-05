@@ -1,1192 +1,1602 @@
 
 /* =========================================================
-   AI VIDEO STUDIO
-   Prompt Generator - Browser Only
+   AI VIDEO STUDIO — FULL APP.JS
+   Browser-only prompt generator.
+   Tanpa API Key dan tanpa backend.
+   Database bersama dari AI Image Studio:
+   fashion-database.js, character.js, storage.js
    ========================================================= */
 
 (() => {
-    "use strict";
+  "use strict";
 
-    const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
 
-    const state = {
-        currentSection: 0,
-        selectedActivityCategory: "",
-        selectedActivity: "",
-        selectedFashionCategory: "",
-        selectedClothing: [],
-        references: [],
-        generatedResults: []
-    };
+  const state = {
+    currentSection: 0,
+    selectedActivityCategory: "",
+    selectedActivity: "",
+    selectedFashionCategory: "",
+    selectedClothing: [],
+    selectedAccessories: [],
+    references: [],
+    generatedResults: []
+  };
+
+  const sections = [
+    "profil", "aktivitas", "fashion", "adegan",
+    "kamera", "audio", "pengaturan", "hasil"
+  ];
+
+  /* =====================================================
+     DATABASE AKTIVITAS
+     ===================================================== */
+
+  const ACTIVITY_DATABASE = [
+    {
+      name: "Aktivitas Rumah",
+      activities: [
+        "Bangun tidur",
+        "Merapikan tempat tidur",
+        "Memasak",
+        "Makan",
+        "Membersihkan rumah",
+        "Menonton televisi",
+        "Membaca buku",
+        "Bersantai"
+      ]
+    },
+    {
+      name: "Aktivitas Luar",
+      activities: [
+        "Berjalan santai",
+        "Berbelanja",
+        "Jalan-jalan",
+        "Mengunjungi taman",
+        "Naik kendaraan",
+        "Menikmati pemandangan"
+      ]
+    },
+    {
+      name: "Pekerjaan & Pendidikan",
+      activities: [
+        "Bekerja",
+        "Mengetik di laptop",
+        "Mengikuti rapat",
+        "Belajar",
+        "Membaca materi",
+        "Presentasi",
+        "Bekerja menggunakan laptop"
+      ]
+    },
+    {
+      name: "Olahraga",
+      activities: [
+        "Berjalan santai",
+        "Berlari",
+        "Yoga",
+        "Peregangan tubuh",
+        "Bersepeda",
+        "Fitness"
+      ]
+    },
+    {
+      name: "Sosial & Hiburan",
+      activities: [
+        "Nongkrong di kafe",
+        "Mengobrol",
+        "Bertemu teman",
+        "Berfoto",
+        "Bermain",
+        "Menikmati hiburan"
+      ]
+    },
+    {
+      name: "Perjalanan & Liburan",
+      activities: [
+        "Berwisata",
+        "Berenang",
+        "Beraktivitas di hotel",
+        "Berjalan di pantai",
+        "Menjelajahi tempat baru",
+        "Menikmati liburan"
+      ]
+    }
+  ];
+
+  /* =====================================================
+     DATABASE PILIHAN VISUAL
+     ===================================================== */
+
+  const OPTIONS = {
+    colors: [
+      "Putih", "Hitam", "Abu-abu", "Merah",
+      "Merah marun", "Merah muda", "Pink pastel",
+      "Peach", "Oranye", "Kuning", "Kuning mustard",
+      "Hijau", "Hijau sage", "Hijau olive",
+      "Hijau mint", "Biru", "Biru navy",
+      "Biru muda", "Biru denim", "Ungu",
+      "Lilac", "Cokelat", "Cokelat muda",
+      "Beige", "Cream", "Khaki", "Silver", "Gold"
+    ],
+
+    materials: [
+      "Katun", "Katun combed", "Polyester",
+      "Spandex", "Linen", "Denim", "Jeans",
+      "Satin", "Silk", "Chiffon", "Organza",
+      "Tulle", "Lace", "Brokat", "Rayon",
+      "Viscose", "Jersey", "Rib knit", "Wool",
+      "Cashmere", "Fleece", "Leather", "Suede",
+      "Nylon", "Mesh", "Knit", "Crepe", "Voal"
+    ],
+
+    patterns: [
+      "Polos", "Garis-garis", "Kotak-kotak",
+      "Floral", "Polkadot", "Abstrak",
+      "Geometris", "Animal print", "Camouflage",
+      "Tie-dye", "Batik", "Paisley",
+      "Motif etnik", "Motif bordir"
+    ],
+
+    cuts: [
+      "Regular fit", "Slim fit", "Oversized",
+      "Loose fit", "Relaxed fit", "Body fit",
+      "Cropped", "High waist", "Low waist",
+      "A-line", "Pleated", "Wrap style",
+      "Layered", "Straight cut", "Wide leg",
+      "Flared", "Asymmetrical", "Tailored"
+    ],
+
+    accessoryTypes: [
+      "Anting", "Kalung", "Gelang", "Cincin",
+      "Jam tangan", "Kacamata", "Kacamata hitam",
+      "Topi", "Ikat rambut", "Jepit rambut",
+      "Bandana", "Syal", "Tas tangan",
+      "Tas selempang", "Ransel", "Ikat pinggang",
+      "Sepatu", "Sandal"
+    ],
+
+    shapes: [
+      "Minimalis", "Bulat", "Oval", "Geometris",
+      "Rantai", "Bertekstur", "Klasik",
+      "Modern", "Sporty", "Elegan"
+    ],
+
+    sizes: [
+      "Sangat kecil", "Kecil", "Sedang",
+      "Besar", "Oversized"
+    ],
+
+    models: [
+      "Sederhana", "Casual", "Formal",
+      "Elegan", "Sporty", "Vintage",
+      "Modern", "Luxury", "Natural"
+    ]
+  };
+
+  /* =====================================================
+     PENGATURAN ADEGAN
+     ===================================================== */
+
+  const SCENE_ACTIONS = [
+    "Memulai aktivitas secara natural",
+    "Menggerakkan tangan dengan lembut",
+    "Melakukan aktivitas utama",
+    "Berinteraksi dengan objek di sekitar",
+    "Menoleh ke arah tertentu",
+    "Melihat ke arah kamera",
+    "Melihat ke arah objek aktivitas",
+    "Mengubah posisi tubuh secara natural",
+    "Berjalan perlahan",
+    "Duduk dengan santai",
+    "Tersenyum secara natural",
+    "Mengakhiri aktivitas dengan gerakan lembut"
+  ];
+
+  const EXPRESSIONS = [
+    "Ekspresi netral natural",
+    "Senyum tipis",
+    "Senyum lebar natural",
+    "Ekspresi bahagia",
+    "Ekspresi fokus",
+    "Ekspresi santai",
+    "Ekspresi percaya diri",
+    "Ekspresi serius",
+    "Ekspresi terkejut ringan",
+    "Ekspresi mengantuk"
+  ];
+
+  const GAZES = [
+    "Melihat ke arah kamera",
+    "Melihat ke arah aktivitas",
+    "Melihat ke arah objek",
+    "Melihat ke samping",
+    "Melihat ke bawah",
+    "Pandangan natural tanpa fokus ke kamera"
+  ];
+
+  /* =====================================================
+     NEGATIVE PROMPT
+     ===================================================== */
+
+  const NEGATIVE_DEFAULT = [
+    "Different face",
+    "Identity inconsistency",
+    "Different eye shape",
+    "Different nose shape",
+    "Different lips",
+    "Different skin tone",
+    "Different hairstyle",
+    "Incorrect body proportions",
+    "Anatomically incorrect body",
+    "Deformed hands",
+    "Extra fingers",
+    "Missing fingers",
+    "Extra limbs",
+    "Missing limbs",
+    "Distorted face",
+    "Unnatural body movement",
+    "Broken motion",
+    "Jerky animation",
+    "Flickering frames",
+    "Unnatural walking",
+    "Floating objects",
+    "Object deformation",
+    "Clothing deformation",
+    "Sudden clothing changes",
+    "Sudden background changes",
+    "Inconsistent lighting",
+    "Duplicate person",
+    "Ghosting",
+    "Blurry image",
+    "Low resolution",
+    "Pixelation",
+    "Watermark",
+    "Random text",
+    "Logo"
+  ];
+
+  /* =====================================================
+     FUNGSI DASAR
+     ===================================================== */
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[ch]);
+  }
+
+  function getValue(id, fallback = "") {
+    const element = $(id);
+
+    if (!element) {
+      return fallback;
+    }
+
+    return element.value.trim() || fallback;
+  }
+
+  function showNotice(message) {
+    let element = $("videoStudioNotice");
+
+    if (!element) {
+      element = document.createElement("div");
+      element.id = "videoStudioNotice";
+
+      Object.assign(element.style, {
+        position: "fixed",
+        bottom: "20px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: "99999",
+        padding: "12px 20px",
+        background: "#211c35",
+        color: "#b7ff52",
+        border: "1px solid #b7ff52",
+        borderRadius: "10px",
+        fontSize: "13px",
+        boxShadow: "0 8px 30px rgba(0,0,0,.4)",
+        maxWidth: "90%",
+        textAlign: "center"
+      });
+
+      document.body.appendChild(element);
+    }
+
+    element.textContent = message;
+    element.style.display = "block";
+
+    clearTimeout(element._timer);
+
+    element._timer = setTimeout(() => {
+      element.style.display = "none";
+    }, 2800);
+  }
+
+  /* =====================================================
+     NAVIGASI
+     ===================================================== */
+
+  function showSection(index) {
+    state.currentSection = Math.max(
+      0,
+      Math.min(index, sections.length - 1)
+    );
+
+    document.querySelectorAll(".studio-section")
+      .forEach(element => element.classList.remove("active"));
+
+    document.querySelectorAll(".step-button")
+      .forEach(element => element.classList.remove("active"));
+
+    const name = sections[state.currentSection];
+
+    $("section-" + name)?.classList.add("active");
+
+    document.querySelector(
+      `.step-button[data-section="${name}"]`
+    )?.classList.add("active");
+
+    if ($("previousSection")) {
+      $("previousSection").disabled =
+        state.currentSection === 0;
+    }
+
+    if ($("nextSection")) {
+      $("nextSection").textContent =
+        state.currentSection === sections.length - 1
+          ? "Kembali ke Profil"
+          : "Berikutnya";
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  function initNavigation() {
+    document.querySelectorAll(".step-button")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const index = sections.indexOf(
+            button.dataset.section
+          );
+
+          if (index >= 0) {
+            showSection(index);
+          }
+        });
+      });
+
+    $("previousSection")?.addEventListener(
+      "click",
+      () => showSection(state.currentSection - 1)
+    );
+
+    $("nextSection")?.addEventListener(
+      "click",
+      () => {
+        showSection(
+          state.currentSection === sections.length - 1
+            ? 0
+            : state.currentSection + 1
+        );
+      }
+    );
+  }
+
+  /* =====================================================
+     IDENTITAS KARAKTER BERSAMA
+     ===================================================== */
+
+  function getCharacterDescription() {
+    if (typeof window.getCharacterDescription === "function") {
+      try {
+        return window.getCharacterDescription();
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    return "A consistent fictional adult woman, 21 years old.";
+  }
+
+  function getIdentityLock() {
+    if (typeof window.getIdentityLockPrompt === "function") {
+      try {
+        return window.getIdentityLockPrompt();
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    return [
+      "Maintain exactly the same fictional adult female character.",
+      "Preserve facial identity, eyes, nose, lips, skin tone, hairstyle,",
+      "height, body proportions and natural anatomy.",
+      "Do not replace or redesign the character."
+    ].join(" ");
+  }
+
+  async function loadSavedReferences() {
+    try {
+      const storage = window.AIStudioStorage;
+
+      if (!storage?.getReferences) {
+        return;
+      }
+
+      state.references = await storage.getReferences();
+
+      renderReferencePreview();
+
+    } catch (error) {
+      console.warn("Gagal memuat foto referensi:", error);
+      showNotice("Foto referensi belum dapat dimuat.");
+    }
+  }
+
+  function renderReferencePreview() {
+    const container = $("videoReferencePreview");
+
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = "";
+
+    if (!state.references.length) {
+      container.innerHTML =
+        '<p class="field-description">Belum ada foto referensi tersimpan.</p>';
+
+      return;
+    }
+
+    state.references.forEach((reference, index) => {
+      const imageFile =
+        reference.image ||
+        reference.file ||
+        reference.blob;
+
+      if (!imageFile) {
+        return;
+      }
+
+      const imageURL = URL.createObjectURL(imageFile);
+
+      const card = document.createElement("div");
+      card.className = "reference-image-card";
+
+      const image = document.createElement("img");
+      image.src = imageURL;
+      image.alt = "Foto referensi karakter " + (index + 1);
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = "×";
+      removeButton.title = "Hapus foto referensi";
+
+      removeButton.addEventListener("click", async () => {
+        try {
+          await window.AIStudioStorage.deleteReference(
+            reference.id
+          );
+
+          URL.revokeObjectURL(imageURL);
+
+          await loadSavedReferences();
+
+          showNotice("Foto referensi dihapus.");
+
+        } catch (error) {
+          console.error(error);
+          showNotice("Gagal menghapus foto.");
+        }
+      });
+
+      card.append(image, removeButton);
+
+      container.appendChild(card);
+    });
+  }
+
+  async function uploadReference(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      showNotice("Pilih file gambar yang valid.");
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      showNotice("Ukuran gambar maksimal 10 MB.");
+      return;
+    }
+
+    if (!window.AIStudioStorage?.saveReference) {
+      showNotice(
+        "Penyimpanan foto bersama tidak ditemukan. Periksa storage.js."
+      );
+
+      return;
+    }
+
+    try {
+      await window.AIStudioStorage.saveReference(file);
+
+      await loadSavedReferences();
+
+      showNotice("Foto referensi berhasil disimpan bersama.");
+
+    } catch (error) {
+      console.error(error);
+      showNotice("Gagal menyimpan foto referensi.");
+    }
+  }
+
+  function initCharacter() {
+    if ($("characterIdentity")) {
+      $("characterIdentity").textContent =
+        getCharacterDescription();
+    }
+
+    loadSavedReferences();
+  }
+
+  /* =====================================================
+     DATABASE PAKAIAN BERSAMA
+     ===================================================== */
+
+  function getFashionDatabase() {
+    const database = window.FASHION_DATABASE;
+
+    if (!database) {
+      return [];
+    }
+
+    if (Array.isArray(database)) {
+      return database.map(category => ({
+        name: category.name || category.title || "Kategori",
+        items: category.items || category.types || []
+      }));
+    }
+
+    return Object.entries(database).map(([name, items]) => ({
+      name,
+      items: Array.isArray(items) ? items : []
+    }));
+  }
+
+  function renderFashionCategories() {
+    const container = $("videoFashionCategories");
+
+    if (!container) {
+      return;
+    }
+
+    const database = getFashionDatabase();
+
+    if (!database.length) {
+      container.innerHTML =
+        '<p class="empty-message">Database pakaian tidak ditemukan. Pastikan fashion-database.js dimuat.</p>';
+
+      return;
+    }
+
+    container.innerHTML = database.map(category => `
+      <button
+        type="button"
+        class="category-card ${
+          state.selectedFashionCategory === category.name
+            ? "selected"
+            : ""
+        }"
+        data-fashioncat="${escapeHTML(category.name)}"
+      >
+        ${escapeHTML(category.name)}
+      </button>
+    `).join("");
+
+    container.querySelectorAll("[data-fashioncat]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedFashionCategory =
+            button.dataset.fashioncat;
+
+          renderFashionCategories();
+          renderFashionOptions();
+        });
+      });
+  }
+
+  function renderFashionOptions() {
+    const container = $("videoFashionOptions");
+
+    if (!container) {
+      return;
+    }
+
+    const category = getFashionDatabase().find(
+      item => item.name === state.selectedFashionCategory
+    );
+
+    if (!category) {
+      container.innerHTML =
+        '<p class="empty-message">Pilih kategori pakaian terlebih dahulu.</p>';
+
+      return;
+    }
+
+    container.innerHTML = category.items.map(name => {
+      const selected = state.selectedClothing.some(
+        item => item.name === name
+      );
+
+      return `
+        <button
+          type="button"
+          class="option-card ${selected ? "selected" : ""}"
+          data-clothing="${escapeHTML(name)}"
+        >
+          ${escapeHTML(name)}
+        </button>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-clothing]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const name = button.dataset.clothing;
+
+          const index = state.selectedClothing.findIndex(
+            item => item.name === name
+          );
+
+          if (index >= 0) {
+            state.selectedClothing.splice(index, 1);
+          } else {
+            state.selectedClothing.push({
+              name,
+              color: "",
+              material: "",
+              pattern: "",
+              cut: "",
+              custom: ""
+            });
+          }
+
+          renderFashionOptions();
+          renderSelectedFashion();
+        });
+      });
+  }
+
+  function selectHTML(field, options, current = "") {
+    return `
+      <select data-field="${field}">
+        <option value="">Tidak ditentukan</option>
+
+        ${options.map(option => `
+          <option
+            value="${escapeHTML(option)}"
+            ${option === current ? "selected" : ""}
+          >
+            ${escapeHTML(option)}
+          </option>
+        `).join("")}
+
+      </select>
+    `;
+  }
+
+  function renderSelectedFashion() {
+    const container = $("videoSelectedFashion");
+
+    if (!container) {
+      return;
+    }
+
+    if (!state.selectedClothing.length) {
+      container.textContent = "Belum ada pakaian dipilih.";
+      return;
+    }
+
+    container.innerHTML = state.selectedClothing.map(
+      (item, index) => `
+        <div class="scene-card" data-cloth-index="${index}">
+
+          <h3>${escapeHTML(item.name)}</h3>
+
+          <div class="form-group">
+            <label>Warna</label>
+            ${selectHTML("color", OPTIONS.colors, item.color)}
+          </div>
+
+          <div class="form-group">
+            <label>Bahan</label>
+            ${selectHTML("material", OPTIONS.materials, item.material)}
+          </div>
+
+          <div class="form-group">
+            <label>Motif</label>
+            ${selectHTML("pattern", OPTIONS.patterns, item.pattern)}
+          </div>
+
+          <div class="form-group">
+            <label>Model / Potongan</label>
+            ${selectHTML("cut", OPTIONS.cuts, item.cut)}
+          </div>
+
+          <div class="form-group">
+            <label>Detail tambahan</label>
+            <input
+              data-field="custom"
+              value="${escapeHTML(item.custom)}"
+              placeholder="Contoh: kancing depan, lengan panjang"
+            >
+          </div>
+
+          <button
+            type="button"
+            class="secondary-button"
+            data-remove-cloth="${index}"
+          >
+            Hapus Pakaian
+          </button>
+
+        </div>
+      `
+    ).join("");
+
+    container.querySelectorAll("[data-cloth-index]")
+      .forEach(card => {
+        const index = Number(card.dataset.clothIndex);
+
+        card.querySelectorAll("[data-field]")
+          .forEach(element => {
+            const update = () => {
+              state.selectedClothing[index][
+                element.dataset.field
+              ] = element.value;
+            };
+
+            element.addEventListener("change", update);
+            element.addEventListener("input", update);
+          });
+      });
+
+    container.querySelectorAll("[data-remove-cloth]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedClothing.splice(
+            Number(button.dataset.removeCloth),
+            1
+          );
+
+          renderFashionOptions();
+          renderSelectedFashion();
+        });
+      });
+  }
+
+  /* =====================================================
+     AKSESORI
+     ===================================================== */
+
+  function ensureAccessoryUI() {
+    const oldInput = $("videoAccessories");
+
+    if (!oldInput) {
+      return;
+    }
+
+    const parent = oldInput.parentElement;
+
+    oldInput.remove();
+
+    let container = $("videoAccessoryBuilder");
+
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "videoAccessoryBuilder";
+
+      parent.appendChild(container);
+    }
+
+    renderAccessories();
+  }
+
+  function renderAccessories() {
+    const container = $("videoAccessoryBuilder");
+
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="option-grid">
+
+        ${OPTIONS.accessoryTypes.map(type => `
+          <button
+            type="button"
+            class="option-card"
+            data-add-accessory="${escapeHTML(type)}"
+          >
+            + ${escapeHTML(type)}
+          </button>
+        `).join("")}
+
+      </div>
+
+      <div class="selected-list" id="selectedAccessoryList"></div>
+    `;
+
+    const list = $("selectedAccessoryList");
+
+    if (!state.selectedAccessories.length) {
+      list.textContent = "Belum ada aksesori dipilih.";
+    } else {
+      list.innerHTML = state.selectedAccessories.map(
+        (accessory, index) => `
+          <div class="scene-card" data-acc-index="${index}">
+
+            <h3>${escapeHTML(accessory.type)}</h3>
+
+            <div class="form-group">
+              <label>Warna</label>
+              ${selectHTML("color", OPTIONS.colors, accessory.color)}
+            </div>
+
+            <div class="form-group">
+              <label>Bahan</label>
+              ${selectHTML("material", OPTIONS.materials, accessory.material)}
+            </div>
+
+            <div class="form-group">
+              <label>Bentuk</label>
+              ${selectHTML("shape", OPTIONS.shapes, accessory.shape)}
+            </div>
+
+            <div class="form-group">
+              <label>Ukuran</label>
+              ${selectHTML("size", OPTIONS.sizes, accessory.size)}
+            </div>
+
+            <div class="form-group">
+              <label>Model</label>
+              ${selectHTML("model", OPTIONS.models, accessory.model)}
+            </div>
+
+            <button
+              type="button"
+              class="secondary-button"
+              data-remove-acc="${index}"
+            >
+              Hapus Aksesori
+            </button>
+
+          </div>
+        `
+      ).join("");
+    }
+
+    container.querySelectorAll("[data-add-accessory]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const type = button.dataset.addAccessory;
+
+          if (
+            state.selectedAccessories.some(
+              item => item.type === type
+            )
+          ) {
+            showNotice("Aksesori tersebut sudah dipilih.");
+            return;
+          }
+
+          state.selectedAccessories.push({
+            type,
+            color: "",
+            material: "",
+            shape: "",
+            size: "",
+            model: ""
+          });
+
+          renderAccessories();
+        });
+      });
+
+    container.querySelectorAll("[data-acc-index]")
+      .forEach(card => {
+        const index = Number(card.dataset.accIndex);
+
+        card.querySelectorAll("[data-field]")
+          .forEach(element => {
+            const update = () => {
+              state.selectedAccessories[index][
+                element.dataset.field
+              ] = element.value;
+            };
+
+            element.addEventListener("change", update);
+            element.addEventListener("input", update);
+          });
+      });
+
+    container.querySelectorAll("[data-remove-acc]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedAccessories.splice(
+            Number(button.dataset.removeAcc),
+            1
+          );
+
+          renderAccessories();
+        });
+      });
+  }
+
+  /* =====================================================
+     AKTIVITAS
+     ===================================================== */
+
+  function renderActivityCategories() {
+    const container = $("activityCategories");
+
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = ACTIVITY_DATABASE.map(category => `
+      <button
+        type="button"
+        class="category-card ${
+          state.selectedActivityCategory === category.name
+            ? "selected"
+            : ""
+        }"
+        data-actcat="${escapeHTML(category.name)}"
+      >
+        ${escapeHTML(category.name)}
+      </button>
+    `).join("");
+
+    container.querySelectorAll("[data-actcat]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedActivityCategory =
+            button.dataset.actcat;
+
+          const category = ACTIVITY_DATABASE.find(
+            item => item.name === state.selectedActivityCategory
+          );
+
+          if (!category.activities.includes(state.selectedActivity)) {
+            state.selectedActivity = "";
+          }
+
+          renderActivityCategories();
+          renderActivityOptions();
+          renderSceneEditor();
+        });
+      });
+  }
+
+  function renderActivityOptions() {
+    const container = $("activityOptions");
+
+    if (!container) {
+      return;
+    }
+
+    const category = ACTIVITY_DATABASE.find(
+      item => item.name === state.selectedActivityCategory
+    );
+
+    if (!category) {
+      container.innerHTML =
+        '<p class="empty-message">Pilih kategori aktivitas terlebih dahulu.</p>';
+
+      return;
+    }
+
+    container.innerHTML = category.activities.map(activity => `
+      <button
+        type="button"
+        class="option-card ${
+          state.selectedActivity === activity ? "selected" : ""
+        }"
+        data-act="${escapeHTML(activity)}"
+      >
+        ${escapeHTML(activity)}
+      </button>
+    `).join("");
+
+    container.querySelectorAll("[data-act]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          state.selectedActivity = button.dataset.act;
+
+          renderActivityOptions();
+          renderSceneEditor();
+        });
+      });
+  }
+
+  /* =====================================================
+     EDITOR ADEGAN
+     ===================================================== */
+
+  function renderSceneEditor() {
+    const container = $("sceneEditor");
+
+    if (!container) {
+      return;
+    }
+
+    const count = Number(getValue("sceneCount", "4"));
+
+    container.innerHTML = Array.from(
+      { length: count },
+      (_, index) => `
+        <div class="scene-card" data-scene-index="${index}">
+
+          <h3>Adegan ${index + 1}</h3>
+
+          <div class="form-group">
+            <label>Gerakan utama</label>
+            ${selectHTML(
+              "action",
+              SCENE_ACTIONS,
+              index === 0
+                ? SCENE_ACTIONS[0]
+                : index === count - 1
+                  ? SCENE_ACTIONS[SCENE_ACTIONS.length - 1]
+                  : SCENE_ACTIONS[2]
+            )}
+          </div>
+
+          <div class="form-group">
+            <label>Gerakan tubuh</label>
+            ${selectHTML("body", [
+              "Berdiri santai",
+              "Berjalan natural",
+              "Duduk santai",
+              "Membungkuk ringan",
+              "Memutar badan perlahan",
+              "Menggeser berat badan",
+              "Gerakan seluruh tubuh lembut",
+              "Gerakan aktif dan energik"
+            ], "Berdiri santai")}
+          </div>
+
+          <div class="form-group">
+            <label>Gerakan tangan</label>
+            ${selectHTML("hands", [
+              "Tangan rileks di samping tubuh",
+              "Mengangkat tangan perlahan",
+              "Mengambil objek",
+              "Memegang objek dengan kedua tangan",
+              "Menggerakkan tangan saat berbicara",
+              "Melakukan aktivitas dengan jari secara natural"
+            ], "Tangan rileks di samping tubuh")}
+          </div>
+
+          <div class="form-group">
+            <label>Gerakan kepala</label>
+            ${selectHTML("head", [
+              "Kepala stabil natural",
+              "Menoleh ke kiri",
+              "Menoleh ke kanan",
+              "Mengangguk perlahan",
+              "Menunduk melihat objek",
+              "Mengangkat kepala perlahan"
+            ], "Kepala stabil natural")}
+          </div>
+
+          <div class="form-group">
+            <label>Ekspresi wajah</label>
+            ${selectHTML("expression", EXPRESSIONS, EXPRESSIONS[0])}
+          </div>
+
+          <div class="form-group">
+            <label>Arah pandangan</label>
+            ${selectHTML("gaze", GAZES, GAZES[1])}
+          </div>
+
+          <div class="form-group">
+            <label>Mata dan kedipan</label>
+            ${selectHTML("eyes", [
+              "Kedipan mata natural",
+              "Kedipan ringan sesekali",
+              "Pandangan fokus pada objek",
+              "Mengarahkan pandangan ke kamera",
+              "Mengalihkan pandangan secara perlahan"
+            ], "Kedipan mata natural")}
+          </div>
+
+          <div class="form-group">
+            <label>Durasi adegan (detik)</label>
+            <input
+              type="number"
+              min="1"
+              max="15"
+              data-field="seconds"
+              placeholder="Otomatis"
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Dialog adegan (opsional)</label>
+            <textarea
+              data-field="dialogue"
+              placeholder="Tulis ucapan khusus untuk adegan ini..."
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Detail gerakan tambahan</label>
+            <textarea
+              data-field="detail"
+              placeholder="Contoh: tangan kanan mengambil cangkir lalu meletakkannya di meja..."
+            ></textarea>
+          </div>
+
+        </div>
+      `
+    ).join("");
+  }
+
+  function getSceneData() {
+    return [
+      ...document.querySelectorAll(
+        ".scene-card[data-scene-index]"
+      )
+    ].map(card => {
+      const get = key =>
+        card.querySelector(`[data-field="${key}"]`)
+          ?.value.trim() || "";
+
+      return {
+        action: card.querySelector('[data-field="action"]')?.value || "",
+        body: card.querySelector('[data-field="body"]')?.value || "",
+        hands: card.querySelector('[data-field="hands"]')?.value || "",
+        head: card.querySelector('[data-field="head"]')?.value || "",
+        expression: card.querySelector('[data-field="expression"]')?.value || "",
+        gaze: card.querySelector('[data-field="gaze"]')?.value || "",
+        eyes: card.querySelector('[data-field="eyes"]')?.value || "",
+        seconds: get("seconds"),
+        dialogue: get("dialogue"),
+        detail: get("detail")
+      };
+    });
+  }
+
+  function getSceneTimings(duration, scenes) {
+    const total = Number.parseInt(duration, 10) || 12;
+
+    const manual = scenes.map(
+      scene => Number(scene.seconds) || 0
+    );
+
+    const manualSum = manual.reduce(
+      (sum, number) => sum + number,
+      0
+    );
+
+    const useManual =
+      manual.every(number => number > 0) &&
+      manualSum === total;
+
+    let cursor = 0;
+
+    const base = Math.floor(total / scenes.length);
+    const remainder = total % scenes.length;
+
+    return scenes.map((scene, index) => {
+      const length = useManual
+        ? manual[index]
+        : base + (index < remainder ? 1 : 0);
+
+      const start = cursor;
+
+      cursor += length;
+
+      return {
+        start,
+        end: cursor
+      };
+    });
+  }
+
+  /* =====================================================
+     SUSUNAN PAKAIAN DAN AKSESORI
+     ===================================================== */
+
+  function buildFashionPrompt() {
+    if (!state.selectedClothing.length) {
+      return "Wear natural, activity-appropriate clothing.";
+    }
+
+    return state.selectedClothing.map(item => [
+      item.name,
+      item.color && `${item.color} color`,
+      item.material && `${item.material} material`,
+      item.pattern && `${item.pattern} pattern`,
+      item.cut && `${item.cut} cut`,
+      item.custom
+    ].filter(Boolean).join(", ")).join("; ");
+  }
+
+  function buildAccessoryPrompt() {
+    if (!state.selectedAccessories.length) {
+      return "No additional accessories specified.";
+    }
+
+    return state.selectedAccessories.map(item => [
+      item.type,
+      item.color && `${item.color} color`,
+      item.material && `${item.material} material`,
+      item.shape && `${item.shape} shape`,
+      item.size && `${item.size} size`,
+      item.model && `${item.model} style`
+    ].filter(Boolean).join(", ")).join("; ");
+  }
+
+  /* =====================================================
+     SUSUNAN ADEGAN DALAM PROMPT
+     ===================================================== */
+
+  function buildScenePrompt(variation = 0) {
+    const scenes = getSceneData();
+
+    const duration = getValue(
+      "videoDuration",
+      "12 seconds"
+    );
+
+    const timings = getSceneTimings(
+      duration,
+      scenes
+    );
+
+    const variationHints = [
+      "subtle cinematic framing and restrained gestures",
+      "slightly more expressive but natural body language",
+      "gentle camera-aware moments and fluid transitions",
+      "documentary-like spontaneous movement",
+      "calm lifestyle-commercial visual rhythm"
+    ];
+
+    return scenes.map((scene, index) => {
+      const timing = timings[index];
+
+      const detail = [
+        scene.action,
+        `Body movement: ${scene.body}`,
+        `Hand movement: ${scene.hands}`,
+        `Head movement: ${scene.head}`,
+        `Facial expression: ${scene.expression}`,
+        `Eye direction: ${scene.gaze}`,
+        `Eye behavior: ${scene.eyes}`,
+        scene.dialogue && `Dialogue: "${scene.dialogue}"`,
+        scene.detail,
+        variationHints[
+          variation % variationHints.length
+        ]
+      ].filter(Boolean).join(". ");
+
+      return `
+Scene ${index + 1} (${timing.start}-${timing.end} seconds):
+${detail}.
+`;
+    }).join("\n");
+  }
+
+  /* =====================================================
+     PROMPT UTAMA
+     ===================================================== */
+
+  function buildMainPrompt(variation = 0) {
+    const phase = getValue("cyclePhase");
+
+    const phaseNote = phase
+      ? `Optional fictional character context: ${phase} phase. This is only a creative note, not a medical diagnosis or prediction.`
+      : "";
 
     const sections = [
-        "profil",
-        "aktivitas",
-        "fashion",
-        "adegan",
-        "kamera",
-        "audio",
-        "pengaturan",
-        "hasil"
+      "Create one coherent AI-generated video clip.",
+
+      "",
+
+      "CHARACTER IDENTITY:",
+
+      getCharacterDescription(),
+
+      getIdentityLock(),
+
+      "Use the same character identity and realistic anatomy in every frame.",
+
+      "",
+
+      "MAIN ACTIVITY:",
+
+      `Activity category: ${state.selectedActivityCategory || "Everyday activity"}.`,
+
+      `Main activity: ${state.selectedActivity || "Natural everyday activity"}.`,
+
+      getValue("activityDetails"),
+
+      "",
+
+      "CLOTHING:",
+
+      buildFashionPrompt(),
+
+      "ACCESSORIES:",
+
+      buildAccessoryPrompt(),
+
+      "Keep every selected garment and accessory unchanged throughout the clip.",
+
+      "",
+
+      "LOCATION AND ATMOSPHERE:",
+
+      `Location: ${getValue("videoLocation", "A natural realistic environment")}.`,
+
+      `Time and atmosphere: ${getValue("videoAtmosphere", "Natural ambient atmosphere")}.`,
+
+      "",
+
+      "SCENE SEQUENCE:",
+
+      buildScenePrompt(variation),
+
+      "",
+
+      "MOVEMENT QUALITY:",
+
+      getValue("movementIntensity", "Gerakan santai dan natural"),
+
+      "Use realistic human biomechanics, coordinated hands, natural posture, subtle head motion, natural blinking and continuous fluid movement. Avoid jitter and anatomical distortion.",
+
+      "",
+
+      "CAMERA:",
+
+      `Camera movement: ${getValue("cameraMovement", "Kamera statis")}.`,
+
+      `Camera angle: ${getValue("videoCameraAngle", "Eye-level angle")}.`,
+
+      `Movement speed: ${getValue("videoMotionSpeed", "Kecepatan natural dan realistis")}.`,
+
+      "",
+
+      "VISUAL STYLE:",
+
+      `Style: ${getValue("videoVisualStyle", "Photorealistic")}.`,
+
+      `Lighting: ${getValue("videoLighting", "Natural lighting")}.`,
+
+      `Resolution target: ${getValue("videoResolution", "1080p")}.`,
+
+      `Aspect ratio: ${getValue("videoAspect", "9:16 vertical")}.`,
+
+      `Frame rate target: ${getValue("videoFPS", "30 FPS")}.`,
+
+      `Visual detail: ${getValue("videoDetail", "High visual details")}.`,
+
+      "",
+
+      "AUDIO:",
+
+      `Audio mode: ${getValue("audioMode", "Tanpa audio")}.`,
+
+      `Character voice: ${getValue("characterVoice", "Tanpa suara karakter")}.`,
+
+      `Voice language: ${getValue("voiceLanguage", "Bahasa Indonesia")}.`,
+
+      `General dialogue: ${getValue("videoDialogue", "No dialogue specified")}.`,
+
+      `Audio atmosphere: ${getValue("audioDetails", "No additional audio details")}.`,
+
+      "",
+
+      "CONTINUITY:",
+
+      "Maintain the same face, eyes, nose, lips, skin tone, hair, body proportions, clothes, accessories, location and lighting from beginning to end.",
+
+      `Scene transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
+
+      `Clip duration: ${getValue("videoDuration", "12 seconds")}.`,
+
+      phaseNote,
+
+      getValue("characterCondition"),
+
+      getValue("videoExtraInstructions")
     ];
 
-    /* =====================================================
-       DATA AKTIVITAS
-       ===================================================== */
+    return sections.filter(Boolean).join("\n");
+  }
 
-    const ACTIVITY_DATABASE = [
-        {
-            name: "Aktivitas Rumah",
-            activities: [
-                "Bangun tidur",
-                "Merapikan tempat tidur",
-                "Memasak",
-                "Makan",
-                "Membersihkan rumah",
-                "Menonton televisi",
-                "Membaca buku",
-                "Bersantai"
-            ]
-        },
-        {
-            name: "Aktivitas Luar",
-            activities: [
-                "Berjalan santai",
-                "Berbelanja",
-                "Jalan-jalan",
-                "Mengunjungi taman",
-                "Naik kendaraan",
-                "Menikmati pemandangan"
-            ]
-        },
-        {
-            name: "Pekerjaan & Pendidikan",
-            activities: [
-                "Bekerja",
-                "Mengetik di laptop",
-                "Mengikuti rapat",
-                "Belajar",
-                "Membaca materi",
-                "Presentasi",
-                "Bekerja menggunakan laptop"
-            ]
-        },
-        {
-            name: "Olahraga",
-            activities: [
-                "Berjalan santai",
-                "Berlari",
-                "Yoga",
-                "Peregangan tubuh",
-                "Bersepeda",
-                "Fitness"
-            ]
-        },
-        {
-            name: "Sosial & Hiburan",
-            activities: [
-                "Nongkrong di kafe",
-                "Mengobrol",
-                "Bertemu teman",
-                "Berfoto",
-                "Bermain",
-                "Menikmati hiburan"
-            ]
-        },
-        {
-            name: "Perjalanan & Liburan",
-            activities: [
-                "Berwisata",
-                "Berenang",
-                "Beraktivitas di hotel",
-                "Berjalan di pantai",
-                "Menjelajahi tempat baru",
-                "Menikmati liburan"
-            ]
-        }
-    ];
+  /* =====================================================
+     NEGATIVE PROMPT
+     ===================================================== */
 
-    /* =====================================================
-       PILIHAN ADEGAN
-       ===================================================== */
+  function buildNegativePrompt() {
+    return [
+      ...NEGATIVE_DEFAULT,
+      getValue("videoNegativeExtra")
+    ].filter(Boolean).join(", ");
+  }
 
-    const SCENE_ACTIONS = [
-        "Memulai aktivitas secara natural",
-        "Menggerakkan tangan dengan lembut",
-        "Melakukan aktivitas utama",
-        "Berinteraksi dengan objek di sekitar",
-        "Menoleh ke arah tertentu",
-        "Melihat ke arah kamera",
-        "Melihat ke arah objek aktivitas",
-        "Mengubah posisi tubuh secara natural",
-        "Berjalan perlahan",
-        "Duduk dengan santai",
-        "Tersenyum secara natural",
-        "Mengakhiri aktivitas dengan gerakan lembut"
-    ];
+  /* =====================================================
+     GENERATE VARIASI
+     ===================================================== */
 
-    const SCENE_EXPRESSIONS = [
-        "Ekspresi netral natural",
-        "Senyum tipis",
-        "Senyum lebar natural",
-        "Ekspresi bahagia",
-        "Ekspresi fokus",
-        "Ekspresi santai",
-        "Ekspresi percaya diri",
-        "Ekspresi serius",
-        "Ekspresi terkejut ringan",
-        "Ekspresi mengantuk"
-    ];
+  function generatePrompts() {
+    if (!state.selectedActivity) {
+      showNotice(
+        "Pilih aktivitas karakter terlebih dahulu."
+      );
 
-    const SCENE_GAZES = [
-        "Melihat ke arah kamera",
-        "Melihat ke arah aktivitas",
-        "Melihat ke arah objek",
-        "Melihat ke samping",
-        "Melihat ke bawah",
-        "Pandangan natural tanpa fokus ke kamera"
-    ];
+      showSection(1);
 
-    /* =====================================================
-       NEGATIVE PROMPT DEFAULT
-       ===================================================== */
-
-    const DEFAULT_NEGATIVE = [
-        "Different face",
-        "Identity inconsistency",
-        "Different eye shape",
-        "Different nose shape",
-        "Different lips",
-        "Different skin tone",
-        "Different hairstyle",
-        "Incorrect body proportions",
-        "Anatomically incorrect body",
-        "Deformed hands",
-        "Extra fingers",
-        "Missing fingers",
-        "Extra limbs",
-        "Missing limbs",
-        "Distorted face",
-        "Asymmetrical eyes",
-        "Unnatural body movement",
-        "Broken motion",
-        "Jerky animation",
-        "Flickering frames",
-        "Unnatural walking",
-        "Floating objects",
-        "Object deformation",
-        "Clothing deformation",
-        "Sudden clothing changes",
-        "Sudden background changes",
-        "Inconsistent lighting",
-        "Duplicate person",
-        "Ghosting",
-        "Blurry image",
-        "Low resolution",
-        "Pixelation",
-        "Watermark",
-        "Random text",
-        "Logo"
-    ];
-
-    /* =====================================================
-       HELPER
-       ===================================================== */
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[char]);
+      return;
     }
 
-    function getValue(id, fallback = "") {
-        const element = $(id);
-        return element ? element.value.trim() || fallback : fallback;
+    const count = Number(
+      getValue("videoVariations", "3")
+    );
+
+    state.generatedResults = Array.from(
+      { length: count },
+      (_, index) => ({
+        number: index + 1,
+        main: buildMainPrompt(index),
+        negative: buildNegativePrompt()
+      })
+    );
+
+    renderPromptResults();
+
+    showNotice(
+      `${count} variasi prompt berhasil dibuat.`
+    );
+  }
+
+  /* =====================================================
+     TAMPILKAN HASIL
+     ===================================================== */
+
+  function renderPromptResults() {
+    const container = $("videoPromptResults");
+
+    if (!container) {
+      return;
     }
 
-    function getCharacterDescription() {
-        try {
-            if (typeof getCharacterDescription === "function") {
-                return window.CHARACTER_PROFILE?.description || "";
-            }
-        } catch (error) {
-            console.warn(error);
-        }
+    container.innerHTML = state.generatedResults.map(
+      (result, index) => `
+        <div class="prompt-result">
 
-        if (typeof window.CHARACTER_PROFILE !== "undefined") {
-            const profile = window.CHARACTER_PROFILE;
-            return profile.description ||
-                profile.identity ||
-                profile.permanentDescription ||
-                "";
-        }
+          <h3>Prompt Utama — Variasi ${result.number}</h3>
 
-        return "A consistent fictional adult woman, 21 years old";
-    }
+          <p>${escapeHTML(result.main)}</p>
 
-    function getIdentityLock() {
-        try {
-            if (typeof window.getIdentityLockPrompt === "function") {
-                return window.getIdentityLockPrompt();
-            }
-        } catch (error) {
-            console.warn(error);
-        }
+          <button
+            type="button"
+            class="prompt-copy"
+            data-main="${index}"
+          >
+            Salin Prompt Utama
+          </button>
 
-        return [
-            "Maintain exactly the same fictional adult female character.",
-            "Preserve facial identity, eyes, nose, lips, skin tone, hairstyle,",
-            "height, body proportions and natural anatomy throughout the video.",
-            "Do not redesign or replace the character."
-        ].join(" ");
-    }
+        </div>
 
-    function getCharacterProfileText() {
-        if (typeof window.getCharacterDescription === "function") {
-            try {
-                return window.getCharacterDescription();
-            } catch (error) {
-                console.warn("Character profile function:", error);
-            }
-        }
+        <div class="prompt-result negative">
 
-        const profile = window.CHARACTER_PROFILE;
+          <h3>Negative Prompt — Variasi ${result.number}</h3>
 
-        if (profile) {
-            return profile.description ||
-                profile.identity ||
-                profile.permanentDescription ||
-                "Fictional adult woman, 21 years old";
-        }
+          <p>${escapeHTML(result.negative)}</p>
 
-        return "Fictional adult woman, 21 years old";
-    }
+          <button
+            type="button"
+            class="prompt-copy"
+            data-negative="${index}"
+          >
+            Salin Negative Prompt
+          </button>
 
-    function getFashionDatabase() {
-        const database = window.FASHION_DATABASE;
+        </div>
+      `
+    ).join("");
 
-        if (!database) return [];
+    container.querySelectorAll("[data-main]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const result = state.generatedResults[
+            Number(button.dataset.main)
+          ];
 
-        if (Array.isArray(database)) {
-            return database;
-        }
-
-        if (Array.isArray(database.categories)) {
-            return database.categories;
-        }
-
-        if (Array.isArray(database.items)) {
-            return database.items;
-        }
-
-        return Object.entries(database).map(([name, value]) => ({
-            name,
-            items: Array.isArray(value)
-                ? value
-                : value.items || value.types || []
-        }));
-    }
-
-    function getCategoryName(category) {
-        return category.name ||
-            category.title ||
-            category.label ||
-            category.id ||
-            "Kategori";
-    }
-
-    function getCategoryItems(category) {
-        return category.items ||
-            category.types ||
-            category.products ||
-            category.clothing ||
-            [];
-    }
-
-    function getItemName(item) {
-        if (typeof item === "string") return item;
-
-        return item.name ||
-            item.title ||
-            item.label ||
-            item.id ||
-            "";
-    }
-
-    function normalizeFashionDatabase() {
-        return getFashionDatabase().map((category) => ({
-            name: getCategoryName(category),
-            items: getCategoryItems(category).map(getItemName).filter(Boolean)
-        }));
-    }
-
-    function showNotice(message) {
-        let notice = $("videoStudioNotice");
-
-        if (!notice) {
-            notice = document.createElement("div");
-            notice.id = "videoStudioNotice";
-
-            Object.assign(notice.style, {
-                position: "fixed",
-                bottom: "20px",
-                left: "50%",
-                transform: "translateX(-50%)",
-                zIndex: "9999",
-                padding: "12px 20px",
-                background: "#211c35",
-                color: "#b7ff52",
-                border: "1px solid #b7ff52",
-                borderRadius: "10px",
-                fontSize: "13px",
-                boxShadow: "0 8px 30px rgba(0,0,0,.4)",
-                maxWidth: "90%",
-                textAlign: "center"
-            });
-
-            document.body.appendChild(notice);
-        }
-
-        notice.textContent = message;
-        notice.style.display = "block";
-
-        clearTimeout(notice._hideTimer);
-
-        notice._hideTimer = setTimeout(() => {
-            notice.style.display = "none";
-        }, 2800);
-    }
-
-    /* =====================================================
-       NAVIGASI
-       ===================================================== */
-
-    function showSection(index) {
-        state.currentSection = Math.max(
-            0,
-            Math.min(index, sections.length - 1)
-        );
-
-        document.querySelectorAll(".studio-section").forEach((section) => {
-            section.classList.remove("active");
+          copyText(result.main);
         });
+      });
 
-        document.querySelectorAll(".step-button").forEach((button) => {
-            button.classList.remove("active");
+    container.querySelectorAll("[data-negative]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          const result = state.generatedResults[
+            Number(button.dataset.negative)
+          ];
+
+          copyText(result.negative);
         });
+      });
+  }
 
-        const sectionId = sections[state.currentSection];
+  /* =====================================================
+     SALIN TEKS
+     ===================================================== */
 
-        $("section-" + sectionId)?.classList.add("active");
+  async function copyText(text) {
+    try {
+      if (
+        navigator.clipboard &&
+        window.isSecureContext
+      ) {
+        await navigator.clipboard.writeText(text);
 
-        document.querySelector(
-            `.step-button[data-section="${sectionId}"]`
-        )?.classList.add("active");
+      } else {
+        const textarea =
+          document.createElement("textarea");
 
-        $("previousSection").disabled = state.currentSection === 0;
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
 
-        $("nextSection").textContent =
-            state.currentSection === sections.length - 1
-                ? "Kembali ke Profil"
-                : "Berikutnya";
+        document.body.appendChild(textarea);
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    }
+        textarea.select();
 
-    function initNavigation() {
-        document.querySelectorAll(".step-button").forEach((button) => {
-            button.addEventListener("click", () => {
-                const index = sections.indexOf(button.dataset.section);
-                if (index !== -1) showSection(index);
-            });
-        });
+        const success =
+          document.execCommand("copy");
 
-        $("previousSection").addEventListener("click", () => {
-            showSection(state.currentSection - 1);
-        });
+        textarea.remove();
 
-        $("nextSection").addEventListener("click", () => {
-            if (state.currentSection === sections.length - 1) {
-                showSection(0);
-            } else {
-                showSection(state.currentSection + 1);
-            }
-        });
-    }
-
-    /* =====================================================
-       PROFIL KARAKTER
-       ===================================================== */
-
-    function initCharacter() {
-        const identity = getCharacterProfileText();
-
-        $("characterIdentity").textContent = identity;
-
-        if (typeof window.AIStudioStorage === "undefined") {
-            console.warn("AIStudioStorage tidak ditemukan.");
-            return;
+        if (!success) {
+          throw new Error("Copy failed");
         }
+      }
 
-        loadSavedReferences();
+      showNotice("Teks berhasil disalin.");
+
+    } catch (error) {
+      console.error(error);
+
+      showNotice(
+        "Gagal menyalin. Silakan pilih teks secara manual."
+      );
+    }
+  }
+
+  /* =====================================================
+     SALIN SEMUA PROMPT
+     ===================================================== */
+
+  function copyAllPrompts() {
+    if (!state.generatedResults.length) {
+      showNotice("Buat prompt terlebih dahulu.");
+      return;
     }
 
-    async function loadSavedReferences() {
-        try {
-            const storage = window.AIStudioStorage;
-
-            if (!storage || typeof storage.getReferences !== "function") {
-                return;
-            }
-
-            const references = await storage.getReferences();
-
-            if (!Array.isArray(references)) return;
-
-            state.references = references;
-
-            renderReferencePreview();
-        } catch (error) {
-            console.warn("Gagal memuat foto referensi:", error);
-        }
-    }
-
-    async function uploadReference(file) {
-        if (!file || !file.type.startsWith("image/")) {
-            showNotice("Pilih file gambar yang valid.");
-            return;
-        }
-
-        if (file.size > 10 * 1024 * 1024) {
-            showNotice("Ukuran gambar maksimal 10 MB.");
-            return;
-        }
-
-        const storage = window.AIStudioStorage;
-
-        if (!storage || typeof storage.saveReference !== "function") {
-            showNotice("Penyimpanan referensi tidak tersedia.");
-            return;
-        }
-
-        try {
-            await storage.saveReference(file);
-            await loadSavedReferences();
-
-            showNotice("Foto referensi berhasil disimpan.");
-        } catch (error) {
-            console.error(error);
-            showNotice("Gagal menyimpan foto referensi.");
-        }
-    }
-
-    function renderReferencePreview() {
-        const container = $("videoReferencePreview");
-
-        if (!container) return;
-
-        container.innerHTML = "";
-
-        if (!state.references.length) {
-            container.innerHTML =
-                '<p class="field-description">Belum ada foto referensi tersimpan.</p>';
-            return;
-        }
-
-        state.references.forEach((reference, index) => {
-            const imageUrl = URL.createObjectURL(reference.file || reference.blob);
-
-            const card = document.createElement("div");
-            card.className = "reference-image-card";
-
-            const image = document.createElement("img");
-            image.src = imageUrl;
-            image.alt = "Foto referensi karakter " + (index + 1);
-
-            const remove = document.createElement("button");
-            remove.type = "button";
-            remove.textContent = "×";
-            remove.title = "Hapus foto referensi";
-
-            remove.addEventListener("click", async () => {
-                try {
-                    const storage = window.AIStudioStorage;
-
-                    if (storage && typeof storage.deleteReference === "function") {
-                        await storage.deleteReference(reference.id);
-                        await loadSavedReferences();
-                        showNotice("Foto referensi dihapus.");
-                    }
-                } catch (error) {
-                    console.error(error);
-                    showNotice("Gagal menghapus foto.");
-                }
-            });
-
-            card.append(image, remove);
-            container.appendChild(card);
-        });
-    }
-
-    /* =====================================================
-       AKTIVITAS
-       ===================================================== */
-
-    function renderActivityCategories() {
-        const container = $("activityCategories");
-
-        container.innerHTML = ACTIVITY_DATABASE.map((category) => `
-            <button
-                type="button"
-                class="category-card ${
-                    state.selectedActivityCategory === category.name ? "selected" : ""
-                }"
-                data-activity-category="${escapeHTML(category.name)}">
-                ${escapeHTML(category.name)}
-            </button>
-        `).join("");
-
-        container.querySelectorAll("[data-activity-category]").forEach((button) => {
-            button.addEventListener("click", () => {
-                state.selectedActivityCategory = button.dataset.activityCategory;
-
-                const category = ACTIVITY_DATABASE.find(
-                    item => item.name === state.selectedActivityCategory
-                );
-
-                if (
-                    category &&
-                    !category.activities.includes(state.selectedActivity)
-                ) {
-                    state.selectedActivity = "";
-                }
-
-                renderActivityCategories();
-                renderActivityOptions();
-            });
-        });
-    }
-
-    function renderActivityOptions() {
-        const container = $("activityOptions");
-
-        const category = ACTIVITY_DATABASE.find(
-            item => item.name === state.selectedActivityCategory
-        );
-
-        if (!category) {
-            container.innerHTML =
-                '<p class="empty-message">Pilih kategori aktivitas terlebih dahulu.</p>';
-            return;
-        }
-
-        container.innerHTML = category.activities.map((activity) => `
-            <button
-                type="button"
-                class="option-card ${
-                    state.selectedActivity === activity ? "selected" : ""
-                }"
-                data-activity="${escapeHTML(activity)}">
-                ${escapeHTML(activity)}
-            </button>
-        `).join("");
-
-        container.querySelectorAll("[data-activity]").forEach((button) => {
-            button.addEventListener("click", () => {
-                state.selectedActivity = button.dataset.activity;
-
-                renderActivityOptions();
-                renderSceneEditor();
-            });
-        });
-    }
-
-    /* =====================================================
-       FASHION DATABASE
-       ===================================================== */
-
-    function renderFashionCategories() {
-        const database = normalizeFashionDatabase();
-        const container = $("videoFashionCategories");
-
-        if (!database.length) {
-            container.innerHTML =
-                '<p class="empty-message">Database fashion tidak ditemukan. Periksa shared/fashion-database.js.</p>';
-            return;
-        }
-
-        container.innerHTML = database.map((category) => `
-            <button
-                type="button"
-                class="category-card ${
-                    state.selectedFashionCategory === category.name ? "selected" : ""
-                }"
-                data-fashion-category="${escapeHTML(category.name)}">
-                ${escapeHTML(category.name)}
-            </button>
-        `).join("");
-
-        container.querySelectorAll("[data-fashion-category]").forEach((button) => {
-            button.addEventListener("click", () => {
-                state.selectedFashionCategory = button.dataset.fashionCategory;
-
-                renderFashionCategories();
-                renderFashionOptions();
-            });
-        });
-    }
-
-    function renderFashionOptions() {
-        const container = $("videoFashionOptions");
-
-        const category = normalizeFashionDatabase().find(
-            item => item.name === state.selectedFashionCategory
-        );
-
-        if (!category) {
-            container.innerHTML =
-                '<p class="empty-message">Pilih kategori pakaian terlebih dahulu.</p>';
-            return;
-        }
-
-        container.innerHTML = category.items.map((item) => {
-            const selected = state.selectedClothing.some(
-                clothing => clothing.name === item
-            );
-
-            return `
-                <button
-                    type="button"
-                    class="option-card ${selected ? "selected" : ""}"
-                    data-fashion-item="${escapeHTML(item)}">
-                    ${escapeHTML(item)}
-                </button>
-            `;
-        }).join("");
-
-        container.querySelectorAll("[data-fashion-item]").forEach((button) => {
-            button.addEventListener("click", () => {
-                const name = button.dataset.fashionItem;
-
-                const index = state.selectedClothing.findIndex(
-                    clothing => clothing.name === name
-                );
-
-                if (index >= 0) {
-                    state.selectedClothing.splice(index, 1);
-                } else {
-                    state.selectedClothing.push({
-                        name,
-                        color: "",
-                        material: "",
-                        pattern: "",
-                        style: "",
-                        custom: ""
-                    });
-                }
-
-                renderFashionOptions();
-                renderSelectedFashion();
-            });
-        });
-    }
-
-    function renderSelectedFashion() {
-        const container = $("videoSelectedFashion");
-
-        if (!state.selectedClothing.length) {
-            container.textContent = "Belum ada pakaian dipilih.";
-            return;
-        }
-
-        container.innerHTML = state.selectedClothing.map((item, index) => `
-            <div class="scene-card" data-clothing-index="${index}">
-                <h3>${escapeHTML(item.name)}</h3>
-
-                <div class="form-group">
-                    <label>Warna</label>
-                    <input data-fashion-field="color"
-                        value="${escapeHTML(item.color)}"
-                        placeholder="Contoh: hitam, putih, merah marun">
-                </div>
-
-                <div class="form-group">
-                    <label>Bahan</label>
-                    <input data-fashion-field="material"
-                        value="${escapeHTML(item.material)}"
-                        placeholder="Contoh: katun, denim, satin">
-                </div>
-
-                <div class="form-group">
-                    <label>Motif</label>
-                    <input data-fashion-field="pattern"
-                        value="${escapeHTML(item.pattern)}"
-                        placeholder="Contoh: polos, floral, garis-garis">
-                </div>
-
-                <div class="form-group">
-                    <label>Model / Potongan</label>
-                    <input data-fashion-field="style"
-                        value="${escapeHTML(item.style)}"
-                        placeholder="Contoh: oversized, slim fit, loose">
-                </div>
-
-                <div class="form-group">
-                    <label>Detail Tambahan</label>
-                    <input data-fashion-field="custom"
-                        value="${escapeHTML(item.custom)}"
-                        placeholder="Detail pakaian lainnya">
-                </div>
-
-                <button type="button"
-                    class="secondary-button"
-                    data-remove-fashion="${index}">
-                    Hapus Pakaian
-                </button>
-            </div>
-        `).join("");
-
-        container.querySelectorAll("[data-clothing-index]").forEach((card) => {
-            const index = Number(card.dataset.clothingIndex);
-
-            card.querySelectorAll("[data-fashion-field]").forEach((input) => {
-                input.addEventListener("input", () => {
-                    state.selectedClothing[index][input.dataset.fashionField] =
-                        input.value;
-                });
-            });
-        });
-
-        container.querySelectorAll("[data-remove-fashion]").forEach((button) => {
-            button.addEventListener("click", () => {
-                state.selectedClothing.splice(
-                    Number(button.dataset.removeFashion),
-                    1
-                );
-
-                renderFashionOptions();
-                renderSelectedFashion();
-            });
-        });
-    }
-
-    /* =====================================================
-       EDITOR ADEGAN
-       ===================================================== */
-
-    function renderSceneEditor() {
-        const container = $("sceneEditor");
-
-        if (!container) return;
-
-        const count = Number(getValue("sceneCount", "4"));
-
-        container.innerHTML = Array.from({ length: count }, (_, index) => `
-            <div class="scene-card" data-scene-index="${index}">
-                <h3>Adegan ${index + 1}</h3>
-
-                <div class="form-group">
-                    <label>Gerakan / Aktivitas</label>
-                    <select data-scene-field="action">
-                        ${SCENE_ACTIONS.map(action => `
-                            <option value="${escapeHTML(action)}"
-                                ${index === 0 && action === "Memulai aktivitas secara natural" ? "selected" : ""}
-                                ${index === 1 && action === "Melakukan aktivitas utama" ? "selected" : ""}
-                                ${index === 2 && action === "Berinteraksi dengan objek di sekitar" ? "selected" : ""}
-                                ${index === 3 && action === "Mengakhiri aktivitas dengan gerakan lembut" ? "selected" : ""}>
-                                ${escapeHTML(action)}
-                            </option>
-                        `).join("")}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Ekspresi</label>
-                    <select data-scene-field="expression">
-                        ${SCENE_EXPRESSIONS.map((expression, i) => `
-                            <option value="${escapeHTML(expression)}"
-                                ${i === 0 ? "selected" : ""}>
-                                ${escapeHTML(expression)}
-                            </option>
-                        `).join("")}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Arah Pandangan</label>
-                    <select data-scene-field="gaze">
-                        ${SCENE_GAZES.map((gaze) => `
-                            <option value="${escapeHTML(gaze)}">
-                                ${escapeHTML(gaze)}
-                            </option>
-                        `).join("")}
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Detail Gerakan Tambahan</label>
-                    <textarea data-scene-field="detail"
-                        placeholder="Contoh: tangan kanan mengambil cangkir secara perlahan..."></textarea>
-                </div>
-            </div>
-        `).join("");
-    }
-
-    function getSceneData() {
-        const cards = document.querySelectorAll(".scene-card[data-scene-index]");
-
-        return Array.from(cards).map((card) => ({
-            action: card.querySelector('[data-scene-field="action"]').value,
-            expression: card.querySelector('[data-scene-field="expression"]').value,
-            gaze: card.querySelector('[data-scene-field="gaze"]').value,
-            detail: card.querySelector('[data-scene-field="detail"]').value.trim()
-        }));
-    }
-
-    /* =====================================================
-       PEMBAGIAN DURASI ADEGAN
-       ===================================================== */
-
-    function getSceneTimings(duration, count) {
-        const seconds = Number.parseInt(duration, 10) || 12;
-
-        const base = Math.floor(seconds / count);
-        const remainder = seconds % count;
-
-        let current = 0;
-
-        return Array.from({ length: count }, (_, index) => {
-            const length = base + (index < remainder ? 1 : 0);
-            const start = current;
-
-            current += length;
-
-            return {
-                start,
-                end: current
-            };
-        });
-    }
-
-    /* =====================================================
-       MEMBANGUN DETAIL PAKAIAN
-       ===================================================== */
-
-    function buildFashionPrompt() {
-        if (!state.selectedClothing.length) {
-            return "Wear natural, activity-appropriate clothing.";
-        }
-
-        return state.selectedClothing.map((item) => {
-            const details = [
-                item.color ? `${item.color} color` : "",
-                item.material ? `${item.material} material` : "",
-                item.pattern ? `${item.pattern} pattern` : "",
-                item.style ? `${item.style} style` : "",
-                item.custom
-            ].filter(Boolean).join(", ");
-
-            return details
-                ? `${item.name}, ${details}`
-                : item.name;
-        }).join("; ");
-    }
-
-    /* =====================================================
-       MEMBANGUN PROMPT ADEGAN
-       ===================================================== */
-
-    function buildScenePrompt(variation = 0) {
-        const duration = getValue("videoDuration", "12 seconds");
-        const count = Number(getValue("sceneCount", "4"));
-
-        const scenes = getSceneData();
-        const timings = getSceneTimings(duration, scenes.length);
-
-        const variationActions = [
-            [
-                "beginning with a natural subtle movement",
-                "performing the main activity with realistic gestures",
-                "interacting naturally with the surroundings",
-                "finishing with a gentle relaxed movement"
-            ],
-            [
-                "beginning with a calm body movement",
-                "continuing the activity with smooth hand movements",
-                "briefly changing body position while interacting with an object",
-                "ending with a natural glance and relaxed expression"
-            ],
-            [
-                "starting with a gentle look toward the surroundings",
-                "performing the main activity with fluid realistic motion",
-                "showing a subtle natural facial expression",
-                "concluding the action in a relaxed position"
-            ],
-            [
-                "starting with a small natural gesture",
-                "continuing the activity with coordinated body movement",
-                "briefly shifting gaze and posture",
-                "ending with a smooth natural movement"
-            ]
-        ];
-
-        const variationSet = variationActions[variation % variationActions.length];
-
-        return scenes.map((scene, index) => {
-            const timing = timings[index];
-
-            const action = getValue("sceneMode", "Otomatis") === "Otomatis"
-                ? variationSet[index % variationSet.length]
-                : scene.action;
-
-            const expression = scene.expression;
-            const gaze = scene.gaze;
-
-            const details = [
-                `${action}`,
-                `Facial expression: ${expression}`,
-                `Eye direction: ${gaze}`,
-                scene.detail
-            ].filter(Boolean).join(". ");
-
-            return `Scene ${index + 1} (${timing.start}-${timing.end} seconds): ${details}.`;
-        }).join("\n");
-    }
-
-    /* =====================================================
-       MEMBANGUN PROMPT UTAMA
-       ===================================================== */
-
-    function buildMainPrompt(variation = 0) {
-        const activity = state.selectedActivity ||
-            "Performing a natural everyday activity";
-
-        const category = state.selectedActivityCategory || "Everyday activity";
-
-        const duration = getValue("videoDuration", "12 seconds");
-        const location = getValue("videoLocation", "A natural realistic environment");
-        const atmosphere = getValue("videoAtmosphere", "Natural ambient atmosphere");
-
-        const character = getCharacterProfileText();
-        const identityLock = getIdentityLock();
-
-        const fashion = buildFashionPrompt();
-
-        const phase = getValue("cyclePhase");
-
-        const phaseInstruction = phase
-            ? `Optional fictional character context: ${phase} phase. Treat this only as a creative character note and do not imply medical diagnosis or predict biological effects.`
-            : "";
-
-        const scenePrompt = buildScenePrompt(variation);
-
-        const sections = [
-            "Create one coherent AI-generated video clip.",
-            "",
-            "CHARACTER IDENTITY:",
-            character,
-            identityLock,
-            "",
-            "MAIN ACTIVITY:",
-            `Activity category: ${category}.`,
-            `Main activity: ${activity}.`,
-            getValue("activityDetails"),
-            "",
-            "CLOTHING AND APPEARANCE:",
-            fashion,
-            `Accessories: ${getValue("videoAccessories", "No additional accessories specified")}.`,
-            "Keep clothing, colors, materials, hairstyle and accessories consistent throughout the entire clip.",
-            "",
-            "SCENE LOCATION AND ATMOSPHERE:",
-            `Location: ${location}.`,
-            `Atmosphere: ${atmosphere}.`,
-            "",
-            "SCENE SEQUENCE:",
-            scenePrompt,
-            "",
-            "MOVEMENT AND BODY LANGUAGE:",
-            getValue("movementIntensity", "Natural relaxed movement"),
-            "Use realistic human biomechanics, coordinated hand movements, natural posture, subtle head movement, realistic blinking and continuous fluid motion.",
-            "",
-            "CAMERA:",
-            `Camera movement: ${getValue("cameraMovement", "Kamera statis")}.`,
-            `Camera angle: ${getValue("videoCameraAngle", "Eye-level angle")}.`,
-            `Movement speed: ${getValue("videoMotionSpeed", "Kecepatan natural dan realistis")}.`,
-            "",
-            "VISUAL STYLE:",
-            `Visual style: ${getValue("videoVisualStyle", "Photorealistic")}.`,
-            `Lighting: ${getValue("videoLighting", "Natural lighting")}.`,
-            `Resolution target: ${getValue("videoResolution", "1080p")}.`,
-            `Aspect ratio: ${getValue("videoAspect", "9:16 vertical")}.`,
-            `Frame rate target: ${getValue("videoFPS", "30 FPS")}.`,
-            `Visual detail: ${getValue("videoDetail", "High visual details")}.`,
-            "",
-            "AUDIO DIRECTION:",
-            `Audio mode: ${getValue("audioMode", "Tanpa audio")}.`,
-            `Character voice: ${getValue("characterVoice", "Tanpa suara karakter")}.`,
-            `Voice language: ${getValue("voiceLanguage", "Bahasa Indonesia")}.`,
-            `Dialogue: ${getValue("videoDialogue", "No dialogue specified")}.`,
-            `Audio atmosphere: ${getValue("audioDetails", "No additional audio details")}.`,
-            "",
-            "CONTINUITY:",
-            "Maintain the same face, body proportions, skin tone, hairstyle, outfit, accessories, location and lighting from the beginning to the end.",
-            "No sudden character replacement, no abrupt outfit changes, no unnatural movement, no inconsistent background.",
-            `Transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
-            `Clip duration: ${duration}.`,
-            phaseInstruction,
-            getValue("characterCondition"),
-            getValue("videoExtraInstructions")
-        ];
-
-        return sections.filter(Boolean).join("\n");
-    }
-
-    /* =====================================================
-       NEGATIVE PROMPT
-       ===================================================== */
-
-    function buildNegativePrompt() {
-        const custom = getValue("videoNegativeExtra");
-
-        return [
-            ...DEFAULT_NEGATIVE,
-            custom
-        ].filter(Boolean).join(", ");
-    }
-
-    /* =====================================================
-       VARIASI PROMPT
-       ===================================================== */
-
-    function generatePrompts() {
-        if (!state.selectedActivity) {
-            showNotice("Pilih aktivitas karakter terlebih dahulu.");
-            showSection(1);
-            return;
-        }
-
-        const variationCount = Number(getValue("videoVariations", "3"));
-
-        state.generatedResults = [];
-
-        for (let i = 0; i < variationCount; i++) {
-            const mainPrompt = buildMainPrompt(i);
-
-            state.generatedResults.push({
-                number: i + 1,
-                main: mainPrompt,
-                negative: buildNegativePrompt()
-            });
-        }
-
-        renderPromptResults();
-
-        showNotice(`${variationCount} variasi prompt berhasil dibuat.`);
-    }
-
-    /* =====================================================
-       TAMPILKAN HASIL
-       ===================================================== */
-
-    function renderPromptResults() {
-        const container = $("videoPromptResults");
-
-        if (!state.generatedResults.length) {
-            container.innerHTML = "";
-            return;
-        }
-
-        container.innerHTML = state.generatedResults.map((result, index) => `
-            <div class="prompt-result">
-                <h3>Prompt Utama - Variasi ${result.number}</h3>
-                <p>${escapeHTML(result.main)}</p>
-                <button type="button"
-                    class="prompt-copy"
-                    data-copy-main="${index}">
-                    Salin Prompt Utama
-                </button>
-            </div>
-
-            <div class="prompt-result negative">
-                <h3>Negative Prompt - Variasi ${result.number}</h3>
-                <p>${escapeHTML(result.negative)}</p>
-                <button type="button"
-                    class="prompt-copy"
-                    data-copy-negative="${index}">
-                    Salin Negative Prompt
-                </button>
-            </div>
-        `).join("");
-
-        container.querySelectorAll("[data-copy-main]").forEach((button) => {
-            button.addEventListener("click", () => {
-                const result = state.generatedResults[
-                    Number(button.dataset.copyMain)
-                ];
-
-                copyText(result.main);
-            });
-        });
-
-        container.querySelectorAll("[data-copy-negative]").forEach((button) => {
-            button.addEventListener("click", () => {
-                const result = state.generatedResults[
-                    Number(button.dataset.copyNegative)
-                ];
-
-                copyText(result.negative);
-            });
-        });
-    }
-
-    /* =====================================================
-       SALIN TEKS
-       ===================================================== */
-
-    async function copyText(text) {
-        try {
-            if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(text);
-            } else {
-                const textarea = document.createElement("textarea");
-                textarea.value = text;
-                textarea.style.position = "fixed";
-                textarea.style.opacity = "0";
-
-                document.body.appendChild(textarea);
-                textarea.select();
-
-                const success = document.execCommand("copy");
-                textarea.remove();
-
-                if (!success) throw new Error("Copy gagal.");
-            }
-
-            showNotice("Teks berhasil disalin.");
-        } catch (error) {
-            console.error(error);
-            showNotice("Tidak dapat menyalin teks. Coba pilih teks secara manual.");
-        }
-    }
-
-    /* =====================================================
-       SALIN SEMUA PROMPT
-       ===================================================== */
-
-    function copyAllPrompts() {
-        if (!state.generatedResults.length) {
-            showNotice("Buat prompt terlebih dahulu.");
-            return;
-        }
-
-        const text = state.generatedResults.map((result) => `
+    const text = state.generatedResults.map(result => `
 VARIASI ${result.number}
 
 MAIN PROMPT:
@@ -1198,100 +1608,129 @@ ${result.negative}
 ----------------------------------------
 `).join("\n");
 
-        copyText(text);
+    copyText(text);
+  }
+
+  /* =====================================================
+     UNDUH TXT
+     ===================================================== */
+
+  function downloadPrompts() {
+    if (!state.generatedResults.length) {
+      showNotice("Buat prompt terlebih dahulu.");
+      return;
     }
 
-    /* =====================================================
-       UNDUH TXT
-       ===================================================== */
+    const content = [
+      "AI VIDEO STUDIO — PROMPT GENERATOR",
+      "========================================",
 
-    function downloadPrompts() {
-        if (!state.generatedResults.length) {
-            showNotice("Buat prompt terlebih dahulu.");
-            return;
+      ...state.generatedResults.flatMap(result => [
+        `VARIASI ${result.number}`,
+        "",
+        "MAIN PROMPT:",
+        result.main,
+        "",
+        "NEGATIVE PROMPT:",
+        result.negative,
+        "",
+        "========================================",
+        ""
+      ])
+    ].join("\n");
+
+    const blob = new Blob(
+      ["\uFEFF" + content],
+      {
+        type: "text/plain;charset=utf-8"
+      }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "AI-Video-Studio-Prompts.txt";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    showNotice("File TXT berhasil diunduh.");
+  }
+
+  /* =====================================================
+     INISIALISASI
+     ===================================================== */
+
+  function init() {
+    initNavigation();
+
+    initCharacter();
+
+    renderActivityCategories();
+    renderActivityOptions();
+
+    renderFashionCategories();
+    renderFashionOptions();
+    renderSelectedFashion();
+
+    ensureAccessoryUI();
+
+    renderSceneEditor();
+
+    $("videoReferenceUpload")?.addEventListener(
+      "change",
+      event => {
+        const file = event.target.files?.[0];
+
+        if (file) {
+          uploadReference(file);
         }
 
-        const content = [
-            "AI VIDEO STUDIO",
-            "VIDEO PROMPT GENERATOR",
-            "========================================",
-            "",
-            ...state.generatedResults.flatMap((result) => [
-                `VARIASI ${result.number}`,
-                "",
-                "MAIN PROMPT:",
-                result.main,
-                "",
-                "NEGATIVE PROMPT:",
-                result.negative,
-                "",
-                "========================================",
-                ""
-            ])
-        ].join("\n");
+        event.target.value = "";
+      }
+    );
 
-        const blob = new Blob(
-            ["\uFEFF" + content],
-            { type: "text/plain;charset=utf-8" }
-        );
+    $("sceneCount")?.addEventListener(
+      "change",
+      renderSceneEditor
+    );
 
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
+    $("generateVideoPrompt")?.addEventListener(
+      "click",
+      generatePrompts
+    );
 
-        link.href = url;
-        link.download = "AI-Video-Studio-Prompts.txt";
+    $("copyAllVideoPrompts")?.addEventListener(
+      "click",
+      copyAllPrompts
+    );
 
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+    $("downloadVideoPrompts")?.addEventListener(
+      "click",
+      downloadPrompts
+    );
 
-        URL.revokeObjectURL(url);
+    showSection(0);
 
-        showNotice("File TXT berhasil diunduh.");
-    }
+    console.log(
+      "AI Video Studio siap digunakan."
+    );
+  }
 
-    /* =====================================================
-       INISIALISASI
-       ===================================================== */
-
-    function init() {
-        initNavigation();
-        initCharacter();
-
-        renderActivityCategories();
-        renderActivityOptions();
-
-        renderFashionCategories();
-        renderFashionOptions();
-        renderSelectedFashion();
-
-        renderSceneEditor();
-
-        $("videoReferenceUpload").addEventListener("change", (event) => {
-            const file = event.target.files?.[0];
-
-            if (file) uploadReference(file);
-
-            event.target.value = "";
-        });
-
-        $("sceneCount").addEventListener("change", renderSceneEditor);
-
-        $("generateVideoPrompt").addEventListener("click", generatePrompts);
-
-        $("copyAllVideoPrompts").addEventListener("click", copyAllPrompts);
-
-        $("downloadVideoPrompts").addEventListener("click", downloadPrompts);
-
-        showSection(0);
-
-        console.log("AI Video Studio berhasil diinisialisasi.");
-    }
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", init);
-    } else {
-        init();
-    }
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      init
+    );
+  } else {
+    init();
+  }
 
 })();
