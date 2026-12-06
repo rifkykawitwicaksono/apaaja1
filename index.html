@@ -210,19 +210,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Mode Pengaturan Adegan</label>
-                    <select id="sceneMode">
-                        <option value="Otomatis">Otomatis</option>
-                        <option value="Manual">Manual</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Jumlah Adegan</label>
-                    <select id="sceneCount">
-                        <option value="3">3 Adegan</option>
-                        <option value="4" selected>4 Adegan</option>
-                    </select>
+                    <p class="field-description">Adegan dibuat otomatis berdasarkan aktivitas yang kamu pilih. Kamu cukup mengedit deskripsinya jika diperlukan. Jumlah adegan dan pembagian detik mengikuti durasi klip.</p>
                 </div>
 
                 <div id="sceneEditor" class="scene-editor"></div>
@@ -373,15 +361,48 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Dialog atau Ucapan</label>
+                    <label>Jenis Dialog / Ucapan</label>
+                    <select id="dialogueType">
+                        <option value="Tidak ada dialog">Tanpa dialog</option>
+                        <option value="Dialog percakapan natural">Dialog percakapan</option>
+                        <option value="Pidato atau sambutan">Pidato / sambutan</option>
+                        <option value="Narasi atau voice over">Narasi / voice over</option>
+                        <option value="Monolog karakter">Monolog</option>
+                        <option value="Dialog promosi atau presentasi">Promosi / presentasi</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Dialog atau Naskah Ucapan (isi sendiri)</label>
                     <textarea id="videoDialogue"
                         placeholder="Tulis dialog karakter jika diperlukan..."></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Musik / Suasana Audio</label>
+                    <label>Pilihan Musik / Suasana</label>
+                    <select id="musicPreset">
+                        <option value="Otomatis sesuai aktivitas">Otomatis sesuai aktivitas</option>
+                        <option value="Tanpa musik, hanya suara asli lingkungan">Tanpa musik</option>
+                        <option value="Musik akustik lembut dan hangat">Akustik lembut</option>
+                        <option value="Musik pop ceria dan ringan">Pop ceria</option>
+                        <option value="Musik sinematik dan emosional">Sinematik emosional</option>
+                        <option value="Musik lo-fi santai">Lo-fi santai</option>
+                        <option value="Musik instrumental elegan">Instrumental elegan</option>
+                        <option value="Musik energik dan bersemangat">Energik</option>
+                        <option value="Suasana alam: angin, burung, dan lingkungan">Suasana alam</option>
+                        <option value="Suasana kota: lalu lintas dan keramaian">Suasana kota</option>
+                        <option value="Suasana ruangan: aktivitas dan ambience dalam ruangan">Suasana ruangan</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Musik / Suasana Audio — Detail Sendiri</label>
                     <textarea id="audioDetails"
-                        placeholder="Contoh: musik akustik lembut dan suara aktivitas dapur..."></textarea>
+                        placeholder="Contoh: suara air mendidih, alat masak, dan langkah kaki..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tambahan Audio Sendiri (Opsional)</label>
+                    <textarea id="audioCustomDetails" placeholder="Tulis detail suara, instrumen, tempo, suasana, atau karakter suara yang diinginkan..."></textarea>
                 </div>
             </section>
 
@@ -450,10 +471,11 @@
 
                 <div class="form-group">
                     <label>Jumlah Variasi Prompt</label>
+                    <p class="field-description">Menghasilkan beberapa versi susunan prompt dari pengaturan yang sama. Ini bukan jumlah adegan atau jumlah video. Jika bingung, pilih 1.</p>
                     <select id="videoVariations">
                         <option value="1">1 Variasi</option>
                         <option value="2">2 Variasi</option>
-                        <option value="3" selected>3 Variasi</option>
+                        <option value="3">3 Variasi</option>
                         <option value="5">5 Variasi</option>
                         <option value="10">10 Variasi</option>
                         <option value="20">20 Variasi</option>
@@ -461,15 +483,37 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Instruksi Tambahan</label>
+                    <label>Pilihan Instruksi Tambahan</label>
+                    <select id="instructionPreset">
+                        <option value="">Tidak ada tambahan</option>
+                        <option value="Use smooth natural movement and consistent character identity in every frame.">Gerakan halus dan identitas konsisten</option>
+                        <option value="Keep the scene realistic, coherent, and physically plausible.">Adegan realistis dan masuk akal</option>
+                        <option value="Use cinematic composition, balanced lighting, and professional framing.">Komposisi sinematik dan pencahayaan seimbang</option>
+                        <option value="Prioritize natural facial expressions and subtle body language.">Ekspresi dan bahasa tubuh natural</option>
+                        <option value="Keep the background clean and avoid unnecessary visual distractions.">Latar bersih tanpa gangguan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Instruksi Tambahan Sendiri (Opsional)</label>
                     <textarea id="videoExtraInstructions"
-                        placeholder="Masukkan instruksi tambahan untuk hasil video..."></textarea>
+                        placeholder="Tulis instruksi khusus yang belum tersedia..."></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label>Negative Prompt Tambahan</label>
+                    <label>Pilihan Negative Prompt Tambahan</label>
+                    <select id="negativePreset">
+                        <option value="">Tidak ada tambahan</option>
+                        <option value="Avoid flickering, frame jitter, and unstable camera movement">Hindari kedipan frame dan kamera goyang</option>
+                        <option value="Avoid unnatural facial expressions and exaggerated gestures">Hindari ekspresi dan gestur berlebihan</option>
+                        <option value="Avoid inconsistent clothing, accessories, and background">Hindari pakaian, aksesori, dan latar berubah</option>
+                        <option value="Avoid text artifacts, subtitles, logos, and watermarks">Hindari teks acak, logo, dan watermark</option>
+                        <option value="Avoid unrealistic physics, object deformation, and broken motion">Hindari fisika tidak realistis dan gerakan rusak</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Negative Prompt Tambahan Sendiri (Opsional)</label>
                     <textarea id="videoNegativeExtra"
-                        placeholder="Masukkan hal yang harus dihindari..."></textarea>
+                        placeholder="Tulis hal khusus yang tidak boleh muncul..."></textarea>
                 </div>
             </section>
 
