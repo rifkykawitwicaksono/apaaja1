@@ -1239,6 +1239,56 @@
     if(intensity&&!state.editedFields.has("movementIntensity")) intensity.value=/olahraga/i.test(c.category)?"Gerakan aktif dan energik":"Gerakan santai dan natural";
     const audio=$("audioMode");
     if(audio&&!state.editedFields.has("audioMode")) audio.value=/sosial|pekerjaan|pendidikan/i.test(c.category)?"Suara lingkungan dan aktivitas":"Audio lengkap sesuai aktivitas";
+
+    const activityText = (state.selectedActivity || "").toLowerCase();
+    const locationPreset = $("videoLocationPreset");
+    const atmospherePreset = $("videoAtmospherePreset");
+    const dialoguePreset = $("dialoguePreset");
+    const audioDetailsPreset = $("audioDetailsPreset");
+    const audioCustomPreset = $("audioCustomPreset");
+    const autoSet = (id, value, fieldId) => {
+      const preset = $(id), field = $(fieldId);
+      if (!preset || !field || state.editedFields.has(id) || state.editedFields.has(fieldId)) return;
+      if ([...preset.options].some(option => option.value === value)) {
+        preset.value = value;
+        field.value = value;
+      }
+    };
+
+    let place = "Ruang dalam rumah yang nyaman";
+    if (/memasak|mencuci piring|menyiapkan makanan/i.test(activityText)) place = "Dapur rumah modern";
+    else if (/tidur|bangun|bersantai|membaca|menonton/i.test(activityText)) place = "Kamar tidur yang nyaman";
+    else if (/berolahraga|yoga|lari|jogging|fitness/i.test(activityText)) place = "Gym atau pusat kebugaran";
+    else if (/berjalan|bersepeda|berlari|piknik/i.test(activityText)) place = "Taman hijau";
+    else if (/belanja/i.test(activityText)) place = "Pusat perbelanjaan";
+    else if (/bekerja|mengetik|belajar/i.test(activityText)) place = "Ruang kerja minimalis";
+    else if (/kopi|kafe|makan/i.test(activityText)) place = "Kafe yang nyaman";
+    autoSet("videoLocationPreset", place, "videoLocation");
+
+    let atmosphere = "Pagi hari dengan cahaya matahari lembut";
+    if (/malam|tidur/i.test(activityText)) atmosphere = "Malam hari dengan pencahayaan lembut";
+    else if (/pantai|berenang/i.test(activityText)) atmosphere = "Cuaca cerah dan langit biru";
+    else if (/olahraga|lari|jogging/i.test(activityText)) atmosphere = "Pagi hari dengan cahaya matahari lembut";
+    else if (/bersantai|membaca|menonton/i.test(activityText)) atmosphere = "Suasana santai dan nyaman";
+    autoSet("videoAtmospherePreset", atmosphere, "videoAtmosphere");
+
+    const setAutoText = (id, value) => {
+      const field = $(id);
+      if (field && !state.editedFields.has(id) && !field.value.trim()) field.value = value;
+    };
+    if (dialoguePreset && !state.editedFields.has("dialoguePreset") && !state.editedFields.has("videoDialogue")) {
+      dialoguePreset.value = "";
+      setAutoText("videoDialogue", "Tidak ada dialog khusus. Karakter cukup melakukan aktivitas secara natural.");
+    }
+    let audioDetail = "Suara langkah kaki dan gerakan pakaian yang lembut, dengan suasana lingkungan natural.";
+    if (/memasak|makanan|dapur/i.test(activityText)) audioDetail = "Suara aktivitas dapur, peralatan masak, air mengalir, dan langkah kaki.";
+    else if (/olahraga|lari|jogging|fitness/i.test(activityText)) audioDetail = "Suara langkah atau gerakan olahraga, napas natural, dan ambience sekitar.";
+    else if (/kafe|kopi|makan/i.test(activityText)) audioDetail = "Suara percakapan samar, peralatan makan atau cangkir, dan ambience kafe.";
+    else if (/taman|berjalan|bersepeda|piknik/i.test(activityText)) audioDetail = "Suara angin sepoi-sepoi, burung berkicau, dan ambience alam.";
+    setAutoText("audioDetails", audioDetail);
+    if (audioDetailsPreset && !state.editedFields.has("audioDetailsPreset")) audioDetailsPreset.value = "";
+    setAutoText("audioCustomDetails", "Audio natural dan seimbang. Pastikan suara utama terdengar jelas tanpa efek berlebihan.");
+    if (audioCustomPreset && !state.editedFields.has("audioCustomPreset")) audioCustomPreset.value = "";
     saveFlowState();
   }
 
