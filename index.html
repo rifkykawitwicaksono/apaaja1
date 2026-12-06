@@ -253,17 +253,17 @@
                     <label>Gerakan Kamera</label>
                     <select id="cameraMovement">
                         <option value="Kamera statis">Kamera statis</option>
-                        <option value="Kamera mengikuti karakter">Follow</option>
-                        <option value="Zoom in perlahan">Zoom in</option>
-                        <option value="Zoom out perlahan">Zoom out</option>
-                        <option value="Pan ke kiri">Pan kiri</option>
-                        <option value="Pan ke kanan">Pan kanan</option>
-                        <option value="Tracking dari depan">Tracking depan</option>
-                        <option value="Tracking dari belakang">Tracking belakang</option>
-                        <option value="Tracking dari samping">Tracking samping</option>
-                        <option value="Orbit mengelilingi karakter">Orbit</option>
-                        <option value="Crane kamera naik">Crane naik</option>
-                        <option value="Crane kamera turun">Crane turun</option>
+                        <option value="Kamera mengikuti karakter">Mengikuti karakter</option>
+                        <option value="Zoom in perlahan">Perbesar perlahan</option>
+                        <option value="Zoom out perlahan">Perkecil perlahan</option>
+                        <option value="Pan ke kiri">Geser ke kiri</option>
+                        <option value="Pan ke kanan">Geser ke kanan</option>
+                        <option value="Tracking dari depan">Mengikuti dari depan</option>
+                        <option value="Tracking dari belakang">Mengikuti dari belakang</option>
+                        <option value="Tracking dari samping">Mengikuti dari samping</option>
+                        <option value="Orbit mengelilingi karakter">Berputar mengelilingi karakter</option>
+                        <option value="Crane kamera naik">Kamera naik</option>
+                        <option value="Crane kamera turun">Kamera turun</option>
                         <option value="Gerakan kamera sinematik otomatis">Sinematik otomatis</option>
                     </select>
                 </div>
@@ -271,24 +271,24 @@
                 <div class="form-group">
                     <label>Sudut Kamera</label>
                     <select id="videoCameraAngle">
-                        <option value="Eye-level angle">Eye level</option>
-                        <option value="Low angle">Low angle</option>
-                        <option value="High angle">High angle</option>
-                        <option value="Bird's-eye view">Bird's-eye</option>
-                        <option value="Worm's-eye view">Worm's-eye</option>
-                        <option value="Three-quarter angle">Three-quarter</option>
+                        <option value="Eye-level angle">Sejajar dengan mata</option>
+                        <option value="Low angle">Sudut dari bawah</option>
+                        <option value="High angle">Sudut dari atas</option>
+                        <option value="Bird's-eye view">Tampak dari atas</option>
+                        <option value="Worm's-eye view">Tampak dari sangat bawah</option>
+                        <option value="Three-quarter angle">Sudut tiga perempat</option>
                         <option value="Side angle">Samping</option>
                         <option value="Front angle">Depan</option>
-                        <option value="Over-the-shoulder angle">Over the shoulder</option>
+                        <option value="Over-the-shoulder angle">Dari balik bahu</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label>Kecepatan Gerakan</label>
                     <select id="videoMotionSpeed">
-                        <option value="Slow motion">Slow motion</option>
+                        <option value="Slow motion">Gerak lambat</option>
                         <option value="Gerakan lambat">Lambat</option>
-                        <option value="Kecepatan natural dan realistis" selected>Natural</option>
+                        <option value="Kecepatan natural dan realistis" selected>Alami</option>
                         <option value="Gerakan cepat">Cepat</option>
                     </select>
                 </div>
@@ -296,20 +296,20 @@
                 <div class="form-group">
                     <label>Gaya Visual</label>
                     <select id="videoVisualStyle">
-                        <option value="Photorealistic">Photorealistic</option>
-                        <option value="Ultra realistic">Ultra realistic</option>
-                        <option value="Cinematic">Cinematic</option>
-                        <option value="Professional video production">Professional</option>
+                        <option value="Photorealistic">Sangat mirip foto nyata</option>
+                        <option value="Ultra realistic">Sangat realistis</option>
+                        <option value="Cinematic">Sinematik</option>
+                        <option value="Professional video production">Produksi profesional</option>
                         <option value="Natural documentary style">Dokumenter natural</option>
-                        <option value="Lifestyle vlog style">Lifestyle vlog</option>
+                        <option value="Lifestyle vlog style">Video keseharian</option>
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label>Pencahayaan</label>
                     <select id="videoLighting">
-                        <option value="Natural lighting">Natural</option>
-                        <option value="Cinematic lighting">Cinematic</option>
+                        <option value="Natural lighting">Alami</option>
+                        <option value="Cinematic lighting">Sinematik</option>
                         <option value="Professional studio lighting">Studio</option>
                         <option value="Dramatic lighting">Dramatis</option>
                         <option value="Soft lighting">Lembut</option>
@@ -386,7 +386,7 @@
                         <option value="Musik akustik lembut dan hangat">Akustik lembut</option>
                         <option value="Musik pop ceria dan ringan">Pop ceria</option>
                         <option value="Musik sinematik dan emosional">Sinematik emosional</option>
-                        <option value="Musik lo-fi santai">Lo-fi santai</option>
+                        <option value="Musik lo-fi santai">Musik santai lo-fi</option>
                         <option value="Musik instrumental elegan">Instrumental elegan</option>
                         <option value="Musik energik dan bersemangat">Energik</option>
                         <option value="Suasana alam: angin, burung, dan lingkungan">Suasana alam</option>
@@ -444,12 +444,12 @@
                         <option value="9:16 vertical">9:16 - Vertikal</option>
                         <option value="16:9 horizontal">16:9 - Horizontal</option>
                         <option value="1:1 square">1:1 - Persegi</option>
-                        <option value="4:5 portrait">4:5 - Portrait</option>
+                        <option value="4:5 portrait">4:5 - Potret</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Frame Rate</label>
+                    <label>Laju Bingkai (FPS)</label>
                     <select id="videoFPS">
                         <option value="24 FPS">24 FPS</option>
                         <option value="25 FPS">25 FPS</option>
@@ -500,7 +500,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Pilihan Negative Prompt Tambahan</label>
+                    <label>Pilihan Hal yang Harus Dihindari</label>
                     <select id="negativePreset">
                         <option value="">Tidak ada tambahan</option>
                         <option value="Avoid flickering, frame jitter, and unstable camera movement">Hindari kedipan frame dan kamera goyang</option>
@@ -511,7 +511,7 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Negative Prompt Tambahan Sendiri (Opsional)</label>
+                    <label>Tambahan Hal yang Harus Dihindari (Opsional)</label>
                     <textarea id="videoNegativeExtra"
                         placeholder="Tulis hal khusus yang tidak boleh muncul..."></textarea>
                 </div>
@@ -523,7 +523,7 @@
                     <span class="section-number">08</span>
                     <div>
                         <h2>Hasil Prompt</h2>
-                        <p>Prompt video dan negative prompt siap disalin.</p>
+                        <p>Prompt video dan hal yang harus dihindari siap disalin.</p>
                     </div>
                 </div>
 
