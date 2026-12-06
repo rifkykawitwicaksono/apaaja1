@@ -1286,9 +1286,9 @@
     else if (/kafe|kopi|makan/i.test(activityText)) audioDetail = "Suara percakapan samar, peralatan makan atau cangkir, dan ambience kafe.";
     else if (/taman|berjalan|bersepeda|piknik/i.test(activityText)) audioDetail = "Suara angin sepoi-sepoi, burung berkicau, dan ambience alam.";
     setAutoText("audioDetails", audioDetail);
-    if (audioDetailsPreset && !state.editedFields.has("audioDetailsPreset")) audioDetailsPreset.value = "";
+    if (audioDetailsPreset && !state.editedFields.has("audioDetailsPreset")) audioDetailsPreset.value = "Otomatis sesuai aktivitas";
     setAutoText("audioCustomDetails", "Audio natural dan seimbang. Pastikan suara utama terdengar jelas tanpa efek berlebihan.");
-    if (audioCustomPreset && !state.editedFields.has("audioCustomPreset")) audioCustomPreset.value = "";
+    if (audioCustomPreset && !state.editedFields.has("audioCustomPreset")) audioCustomPreset.value = "Otomatis sesuai aktivitas";
     saveFlowState();
   }
 
