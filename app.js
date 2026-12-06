@@ -107,6 +107,27 @@
     }
   ];
 
+  const CYCLE_PHASE_DATA = {
+    "Menstruasi": { description:"Fase menstruasi. Karakter mungkin merasa kurang nyaman, lebih lesu, dan membutuhkan istirahat. Kondisi tiap individu dapat berbeda.", mood:"lebih tenang, ekspresi lembut, dan gerakan tidak terburu-buru", prompt:"show a possibly lower-energy, calm and comfort-seeking mood; use gentle expressions and unhurried movements", activities:["Bersantai","Membaca buku","Menonton televisi","Yoga","Peregangan tubuh"] },
+    "Folikuler": { description:"Fase setelah menstruasi. Karakter mungkin merasa lebih segar, optimis, dan bersemangat.", mood:"lebih segar, optimis, dan bersemangat", prompt:"show a refreshed, optimistic and energetic mood with relaxed confidence", activities:["Berjalan santai","Bersepeda","Belajar","Berbelanja","Menjelajahi tempat baru"] },
+    "Ovulasi": { description:"Fase ovulasi. Karakter mungkin merasa lebih percaya diri, ekspresif, dan mudah bergaul.", mood:"percaya diri, ekspresif, dan komunikatif", prompt:"show confident, expressive and sociable body language with natural eye contact", activities:["Bertemu teman","Mengobrol","Berfoto","Presentasi","Fitness"] },
+    "Luteal": { description:"Fase menjelang menstruasi berikutnya. Karakter mungkin lebih sensitif atau mengalami perubahan suasana hati; gejala dapat berbeda pada setiap individu.", mood:"lebih sensitif, membutuhkan suasana nyaman, dan dapat mengalami perubahan suasana hati", prompt:"show a potentially more sensitive mood, subtle expressions and a preference for a comfortable, calm environment", activities:["Memasak","Membaca buku","Yoga","Bersantai","Menonton televisi"] }
+  };
+  function getCyclePhaseData() { return CYCLE_PHASE_DATA[getValue("cyclePhase")] || null; }
+  function renderCyclePhaseContext() {
+    const panel = $("cyclePhaseActivitySuggestions");
+    if (!panel) return;
+    const phase = getValue("cyclePhase"), data = getCyclePhaseData();
+    if (!data) { panel.innerHTML = '<p class="field-description">Pilih fase pada bagian Profil untuk melihat rekomendasi aktivitas. Kamu tetap bebas memilih aktivitas apa pun.</p>'; return; }
+    panel.innerHTML = `<div class="form-group"><strong>${escapeHTML(phase)} — kondisi karakter</strong><p class="field-description">${escapeHTML(data.description)}</p><p class="field-description"><strong>Rekomendasi aktivitas:</strong> pilih salah satu untuk langsung mengaturnya.</p><div class="option-grid">${data.activities.map(activity => `<button type="button" class="option-card" data-cycle-activity="${escapeHTML(activity)}">${escapeHTML(activity)}</button>`).join("")}</div><p class="field-description">Rekomendasi ini tidak wajib. Aktivitas lain tetap bisa dipilih secara manual.</p></div>`;
+    panel.querySelectorAll("[data-cycle-activity]").forEach(button => button.addEventListener("click", () => {
+      const activity = button.dataset.cycleActivity, category = ACTIVITY_DATABASE.find(item => item.activities.includes(activity));
+      if (!category) return;
+      state.selectedActivityCategory = category.name; state.selectedActivity = activity; state.selectedActivityDetails = [];
+      renderActivityCategories(); renderActivityOptions(); renderActivityDetailOptions(); syncActivityContext(); renderSceneEditor(); saveFlowState();
+    }));
+  }
+
   /* =====================================================
      DATABASE PILIHAN VISUAL
      ===================================================== */
@@ -1239,15 +1260,17 @@
     const activity = state.selectedActivity || "aktivitas sehari-hari";
     const details = [...state.selectedActivityDetails, getValue("activityCustomDetails")].filter(Boolean).join(", ");
     const extra = details ? " Rangkaian tindakan: " + details + "." : "";
+    const phaseData = getCyclePhaseData();
+    const phaseHint = phaseData ? " Kondisi karakter: " + phaseData.mood + "." : "";
     const duration = Number.parseInt(getValue("videoDuration", "12 seconds"), 10) || 12;
     const count = duration <= 10 ? 2 : 3;
     const templates = count === 2
       ? [
-          "Pembukaan: karakter mulai melakukan " + activity + " secara natural." + extra,
+          "Pembukaan: karakter mulai melakukan " + activity + " secara natural." + phaseHint + extra,
           "Aksi utama: lanjutkan " + activity + " dengan gerakan yang jelas, lalu akhiri secara natural."
         ]
       : [
-          "Pembukaan: karakter bersiap dan mulai melakukan " + activity + " secara natural.",
+          "Pembukaan: karakter bersiap dan mulai melakukan " + activity + " secara natural." + phaseHint,
           "Aksi utama: karakter melakukan " + activity + "." + extra,
           "Penutup: karakter menyelesaikan aktivitas, menunjukkan respons natural, lalu berhenti dengan gerakan halus."
         ];
@@ -1380,8 +1403,9 @@
     const context = getActivityContext();
     const phase = getValue("cyclePhase");
 
-    const phaseNote = phase
-      ? `Optional fictional character context: ${phase} phase. This is only a creative note, not a medical diagnosis or prediction.`
+    const phaseData = getCyclePhaseData();
+    const phaseNote = phaseData
+      ? `MENSTRUAL CYCLE CHARACTER CONTEXT: ${phase}. ${phaseData.description} ${phaseData.prompt}. This is a fictional narrative choice, not a medical prediction; do not assume every person experiences the same symptoms.`
       : "";
 
     const sections = [
@@ -1796,6 +1820,8 @@ ${result.negative}
     );
 
     $("videoDuration")?.addEventListener("change", renderSceneEditor);
+    $("cyclePhase")?.addEventListener("change", () => { renderCyclePhaseContext(); renderSceneEditor(); });
+    renderCyclePhaseContext();
 
     $("generateVideoPrompt")?.addEventListener(
       "click",
