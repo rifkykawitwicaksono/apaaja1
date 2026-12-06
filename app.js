@@ -987,6 +987,7 @@
           renderActivityOptions();
           renderActivityDetailOptions();
           syncActivityContext();
+          renderSceneEditor();
         });
       });
   }
@@ -1030,6 +1031,7 @@
           renderActivityOptions();
           renderActivityDetailOptions();
           syncActivityContext();
+          renderSceneEditor();
           saveFlowState();
         });
       });
@@ -1232,185 +1234,77 @@
      EDITOR ADEGAN
      ===================================================== */
 
+  function buildAutoSceneDescriptions() {
+    const activity = state.selectedActivity || "aktivitas sehari-hari";
+    const details = [...state.selectedActivityDetails, getValue("activityCustomDetails")].filter(Boolean).join(", ");
+    const extra = details ? " Rangkaian tindakan: " + details + "." : "";
+    const duration = Number.parseInt(getValue("videoDuration", "12 seconds"), 10) || 12;
+    const count = duration <= 10 ? 2 : 3;
+    const templates = count === 2
+      ? [
+          "Pembukaan: karakter mulai melakukan " + activity + " secara natural." + extra,
+          "Aksi utama: lanjutkan " + activity + " dengan gerakan yang jelas, lalu akhiri secara natural."
+        ]
+      : [
+          "Pembukaan: karakter bersiap dan mulai melakukan " + activity + " secara natural.",
+          "Aksi utama: karakter melakukan " + activity + "." + extra,
+          "Penutup: karakter menyelesaikan aktivitas, menunjukkan respons natural, lalu berhenti dengan gerakan halus."
+        ];
+    const seconds = Math.floor(duration / count);
+    let elapsed = 0;
+    return templates.map((description, index) => {
+      const length = index === count - 1 ? duration - elapsed : seconds;
+      const start = elapsed;
+      elapsed += length;
+      return { description, start, end: elapsed };
+    });
+  }
+
   function renderSceneEditor() {
     const container = $("sceneEditor");
-
-    if (!container) {
-      return;
-    }
-
-    const count = Number(getValue("sceneCount", "4"));
-
-    container.innerHTML = Array.from(
-      { length: count },
-      (_, index) => `
-        <div class="scene-card" data-scene-index="${index}">
-
-          <h3>Adegan ${index + 1}</h3>
-
-          <div class="form-group">
-            <label>Gerakan utama</label>
-            ${selectHTML(
-              "action",
-              SCENE_ACTIONS,
-              index === 0
-                ? SCENE_ACTIONS[0]
-                : index === count - 1
-                  ? SCENE_ACTIONS[SCENE_ACTIONS.length - 1]
-                  : SCENE_ACTIONS[2]
-            )}
-          </div>
-
-          <div class="form-group">
-            <label>Gerakan tubuh</label>
-            ${selectHTML("body", [
-              "Berdiri santai",
-              "Berjalan natural",
-              "Duduk santai",
-              "Membungkuk ringan",
-              "Memutar badan perlahan",
-              "Menggeser berat badan",
-              "Gerakan seluruh tubuh lembut",
-              "Gerakan aktif dan energik"
-            ], "Berdiri santai")}
-          </div>
-
-          <div class="form-group">
-            <label>Gerakan tangan</label>
-            ${selectHTML("hands", [
-              "Tangan rileks di samping tubuh",
-              "Mengangkat tangan perlahan",
-              "Mengambil objek",
-              "Memegang objek dengan kedua tangan",
-              "Menggerakkan tangan saat berbicara",
-              "Melakukan aktivitas dengan jari secara natural"
-            ], "Tangan rileks di samping tubuh")}
-          </div>
-
-          <div class="form-group">
-            <label>Gerakan kepala</label>
-            ${selectHTML("head", [
-              "Kepala stabil natural",
-              "Menoleh ke kiri",
-              "Menoleh ke kanan",
-              "Mengangguk perlahan",
-              "Menunduk melihat objek",
-              "Mengangkat kepala perlahan"
-            ], "Kepala stabil natural")}
-          </div>
-
-          <div class="form-group">
-            <label>Ekspresi wajah</label>
-            ${selectHTML("expression", EXPRESSIONS, EXPRESSIONS[0])}
-          </div>
-
-          <div class="form-group">
-            <label>Arah pandangan</label>
-            ${selectHTML("gaze", GAZES, GAZES[1])}
-          </div>
-
-          <div class="form-group">
-            <label>Mata dan kedipan</label>
-            ${selectHTML("eyes", [
-              "Kedipan mata natural",
-              "Kedipan ringan sesekali",
-              "Pandangan fokus pada objek",
-              "Mengarahkan pandangan ke kamera",
-              "Mengalihkan pandangan secara perlahan"
-            ], "Kedipan mata natural")}
-          </div>
-
-          <div class="form-group">
-            <label>Durasi adegan (detik)</label>
-            <input
-              type="number"
-              min="1"
-              max="15"
-              data-field="seconds"
-              placeholder="Otomatis"
-            >
-          </div>
-
-          <div class="form-group">
-            <label>Dialog adegan (opsional)</label>
-            <textarea
-              data-field="dialogue"
-              placeholder="Tulis ucapan khusus untuk adegan ini..."
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label>Detail gerakan tambahan</label>
-            <textarea
-              data-field="detail"
-              placeholder="Contoh: tangan kanan mengambil cangkir lalu meletakkannya di meja..."
-            ></textarea>
-          </div>
-
+    if (!container) return;
+    const scenes = buildAutoSceneDescriptions();
+    container.innerHTML = scenes.map((scene, index) => `
+      <div class="scene-card" data-scene-index="${index}">
+        <h3>Adegan ${index + 1} <span class="field-description">(${scene.start}–${scene.end} detik)</span></h3>
+        <div class="form-group">
+          <label>Deskripsi adegan otomatis — boleh diedit</label>
+          <textarea data-field="description" rows="3">${escapeHTML(scene.description)}</textarea>
         </div>
-      `
-    ).join("");
+        <div class="form-group">
+          <label>Ekspresi (opsional)</label>
+          ${selectHTML("expression", EXPRESSIONS, "Ekspresi santai")}
+        </div>
+        <div class="form-group">
+          <label>Arah pandangan (opsional)</label>
+          ${selectHTML("gaze", GAZES, "Melihat ke arah aktivitas")}
+        </div>
+        <div class="form-group">
+          <label>Catatan tambahan (opsional)</label>
+          <textarea data-field="detail" rows="2" placeholder="Isi hanya jika ingin mengubah atau menambahkan sesuatu pada adegan ini."></textarea>
+        </div>
+      </div>
+    `).join("");
   }
 
   function getSceneData() {
-    return [
-      ...document.querySelectorAll(
-        ".scene-card[data-scene-index]"
-      )
-    ].map(card => {
-      const get = key =>
-        card.querySelector(`[data-field="${key}"]`)
-          ?.value.trim() || "";
-
-      return {
-        action: card.querySelector('[data-field="action"]')?.value || "",
-        body: card.querySelector('[data-field="body"]')?.value || "",
-        hands: card.querySelector('[data-field="hands"]')?.value || "",
-        head: card.querySelector('[data-field="head"]')?.value || "",
-        expression: card.querySelector('[data-field="expression"]')?.value || "",
-        gaze: card.querySelector('[data-field="gaze"]')?.value || "",
-        eyes: card.querySelector('[data-field="eyes"]')?.value || "",
-        seconds: get("seconds"),
-        dialogue: get("dialogue"),
-        detail: get("detail")
-      };
-    });
+    return [...document.querySelectorAll(".scene-card[data-scene-index]")].map(card => ({
+      description: card.querySelector('[data-field="description"]')?.value.trim() || "",
+      expression: card.querySelector('[data-field="expression"]')?.value || "",
+      gaze: card.querySelector('[data-field="gaze"]')?.value || "",
+      detail: card.querySelector('[data-field="detail"]')?.value.trim() || ""
+    }));
   }
 
   function getSceneTimings(duration, scenes) {
     const total = Number.parseInt(duration, 10) || 12;
-
-    const manual = scenes.map(
-      scene => Number(scene.seconds) || 0
-    );
-
-    const manualSum = manual.reduce(
-      (sum, number) => sum + number,
-      0
-    );
-
-    const useManual =
-      manual.every(number => number > 0) &&
-      manualSum === total;
-
-    let cursor = 0;
-
     const base = Math.floor(total / scenes.length);
-    const remainder = total % scenes.length;
-
+    let cursor = 0;
     return scenes.map((scene, index) => {
-      const length = useManual
-        ? manual[index]
-        : base + (index < remainder ? 1 : 0);
-
+      const length = index === scenes.length - 1 ? total - cursor : base;
       const start = cursor;
-
       cursor += length;
-
-      return {
-        start,
-        end: cursor
-      };
+      return { start, end: cursor };
     });
   }
 
@@ -1455,48 +1349,26 @@
 
   function buildScenePrompt(variation = 0) {
     const scenes = getSceneData();
-
-    const duration = getValue(
-      "videoDuration",
-      "12 seconds"
-    );
-
-    const timings = getSceneTimings(
-      duration,
-      scenes
-    );
-
+    const duration = getValue("videoDuration", "12 seconds");
+    const timings = getSceneTimings(duration, scenes);
     const variationHints = [
       "subtle cinematic framing and restrained gestures",
       "slightly more expressive but natural body language",
-      "gentle camera-aware moments and fluid transitions",
       "documentary-like spontaneous movement",
-      "calm lifestyle-commercial visual rhythm"
+      "calm lifestyle-commercial visual rhythm",
+      "gentle camera-aware moments and fluid transitions"
     ];
-
     return scenes.map((scene, index) => {
       const timing = timings[index];
-
       const detail = [
-        scene.action,
-        `Body movement: ${scene.body}`,
-        `Hand movement: ${scene.hands}`,
-        `Head movement: ${scene.head}`,
-        `Facial expression: ${scene.expression}`,
-        `Eye direction: ${scene.gaze}`,
-        `Eye behavior: ${scene.eyes}`,
-        scene.dialogue && `Dialogue: "${scene.dialogue}"`,
+        scene.description,
+        scene.expression && "Facial expression: " + scene.expression,
+        scene.gaze && "Eye direction: " + scene.gaze,
         scene.detail,
-        variationHints[
-          variation % variationHints.length
-        ]
+        variationHints[variation % variationHints.length]
       ].filter(Boolean).join(". ");
-
-      return `
-Scene ${index + 1} (${timing.start}-${timing.end} seconds):
-${detail}.
-`;
-    }).join("\n");
+      return `Scene ${index + 1} (${timing.start}-${timing.end} seconds):\n${detail}.`;
+    }).join("\n\n");
   }
 
   /* =====================================================
@@ -1613,11 +1485,17 @@ ${detail}.
 
       `Character voice: ${getValue("characterVoice", "Tanpa suara karakter")}.`,
 
+      `Dialogue type: ${getValue("dialogueType", "Tidak ada dialog")}.`,
+
       `Voice language: ${getValue("voiceLanguage", "Bahasa Indonesia")}.`,
 
       `General dialogue: ${getValue("videoDialogue", "No dialogue specified")}.`,
 
       `Audio atmosphere: ${getValue("audioDetails", "No additional audio details")}.`,
+
+      `Music selection: ${getValue("musicPreset", "Otomatis sesuai aktivitas")}.`,
+
+      `Custom audio direction: ${getValue("audioCustomDetails", "Tidak ada")}.`,
 
       "",
 
@@ -1634,7 +1512,7 @@ ${detail}.
 
       getValue("characterCondition"),
 
-      getValue("videoExtraInstructions")
+      [getValue("instructionPreset"), getValue("videoExtraInstructions")].filter(Boolean).join(". ")
     ];
 
     return sections.filter(Boolean).join("\n");
@@ -1647,6 +1525,7 @@ ${detail}.
   function buildNegativePrompt() {
     return [
       ...NEGATIVE_DEFAULT,
+      getValue("negativePreset"),
       getValue("videoNegativeExtra")
     ].filter(Boolean).join(", ");
   }
@@ -1915,13 +1794,7 @@ ${result.negative}
       }
     );
 
-    $("sceneCount")?.addEventListener(
-      "change",
-      () => {
-        renderSceneEditor();
-        syncActivityContext();
-      }
-    );
+    $("videoDuration")?.addEventListener("change", renderSceneEditor);
 
     $("generateVideoPrompt")?.addEventListener(
       "click",
