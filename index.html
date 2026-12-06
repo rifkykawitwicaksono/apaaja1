@@ -228,14 +228,50 @@
 
                 <div class="form-group">
                     <label>Lokasi Adegan</label>
-                    <input id="videoLocation"
-                        placeholder="Contoh: dapur modern minimalis">
+                    <select id="videoLocationPreset">
+                        <option value="">Pilih lokasi adegan</option>
+                        <option value="Kamar tidur yang nyaman">Kamar tidur</option>
+                        <option value="Ruang tamu modern">Ruang tamu</option>
+                        <option value="Dapur rumah modern">Dapur</option>
+                        <option value="Kamar mandi bersih dan modern">Kamar mandi</option>
+                        <option value="Ruang kerja minimalis">Ruang kerja</option>
+                        <option value="Studio foto profesional">Studio foto</option>
+                        <option value="Kafe yang nyaman">Kafe</option>
+                        <option value="Restoran">Restoran</option>
+                        <option value="Pusat perbelanjaan">Pusat perbelanjaan</option>
+                        <option value="Taman hijau">Taman</option>
+                        <option value="Pantai">Pantai</option>
+                        <option value="Jalan perkotaan">Jalan perkotaan</option>
+                        <option value="Area kampus">Kampus</option>
+                        <option value="Gym atau pusat kebugaran">Gym</option>
+                        <option value="Kolam renang">Kolam renang</option>
+                        <option value="Rooftop gedung">Rooftop</option>
+                        <option value="Halaman rumah">Halaman rumah</option>
+                    </select>
+                    <input id="videoLocation" placeholder="Atau tulis lokasi dan detail sendiri...">
                 </div>
 
                 <div class="form-group">
                     <label>Waktu & Suasana</label>
-                    <input id="videoAtmosphere"
-                        placeholder="Contoh: pagi hari, cahaya matahari lembut">
+                    <select id="videoAtmospherePreset">
+                        <option value="">Pilih waktu dan suasana</option>
+                        <option value="Pagi hari dengan cahaya matahari lembut">Pagi hari — segar dan cerah</option>
+                        <option value="Menjelang siang dengan cahaya alami terang">Menjelang siang — terang</option>
+                        <option value="Siang hari dengan suasana aktif">Siang hari — aktif</option>
+                        <option value="Sore hari dengan cahaya hangat">Sore hari — hangat</option>
+                        <option value="Golden hour dengan cahaya keemasan">Menjelang matahari terbenam — keemasan</option>
+                        <option value="Senja dengan suasana tenang">Senja — tenang</option>
+                        <option value="Malam hari dengan pencahayaan lembut">Malam — pencahayaan lembut</option>
+                        <option value="Malam hari dengan lampu kota">Malam — lampu kota</option>
+                        <option value="Cuaca cerah dan langit biru">Cuaca cerah</option>
+                        <option value="Mendung dengan cahaya lembut">Mendung</option>
+                        <option value="Hujan ringan dengan suasana nyaman">Hujan ringan</option>
+                        <option value="Suasana romantis dan hangat">Romantis dan hangat</option>
+                        <option value="Suasana santai dan nyaman">Santai dan nyaman</option>
+                        <option value="Suasana ramai dan penuh aktivitas">Ramai dan penuh aktivitas</option>
+                        <option value="Suasana tenang dan damai">Tenang dan damai</option>
+                    </select>
+                    <input id="videoAtmosphere" placeholder="Atau tulis waktu dan suasana sendiri...">
                 </div>
             </section>
 
@@ -373,9 +409,19 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Dialog atau Naskah Ucapan (isi sendiri)</label>
-                    <textarea id="videoDialogue"
-                        placeholder="Tulis dialog karakter jika diperlukan..."></textarea>
+                    <label>Contoh Naskah Ucapan</label>
+                    <select id="dialoguePreset">
+                        <option value="">Pilih contoh naskah untuk mengisi otomatis</option>
+                        <option value="Halo semuanya, apa kabar hari ini?">Sapaan ramah</option>
+                        <option value="Hari ini aku ingin berbagi cerita tentang kegiatanku.">Cerita aktivitas</option>
+                        <option value="Menurutku, hal terpenting adalah tetap percaya diri dan menjadi diri sendiri.">Pesan motivasi</option>
+                        <option value="Ayo, ikuti aku dan lihat keseruan kegiatan hari ini!">Ajakan / promosi</option>
+                        <option value="Selamat datang, terima kasih sudah hadir pada kesempatan ini.">Sambutan formal</option>
+                        <option value="Hari ini suasananya menyenangkan sekali. Aku menikmati setiap momennya.">Narasi keseharian</option>
+                        <option value="Tidak menggunakan naskah ucapan.">Tanpa naskah</option>
+                    </select>
+                    <label class="field-description">Dialog atau Naskah Ucapan — bisa diedit sendiri</label>
+                    <textarea id="videoDialogue" placeholder="Pilih contoh naskah di atas atau tulis dialog sendiri..."></textarea>
                 </div>
 
                 <div class="form-group">
@@ -396,13 +442,34 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Musik / Suasana Audio — Detail Sendiri</label>
-                    <textarea id="audioDetails"
-                        placeholder="Contoh: suara air mendidih, alat masak, dan langkah kaki..."></textarea>
+                    <label>Musik / Suasana Audio — Pilih Detail</label>
+                    <select id="audioDetailsPreset">
+                        <option value="">Pilih detail suasana audio</option>
+                        <option value="Suara langkah kaki, pakaian bergerak lembut, dan ambience ruangan yang natural.">Aktivitas di dalam ruangan</option>
+                        <option value="Suara angin sepoi-sepoi, burung berkicau, dan dedaunan bergerak.">Suasana taman / alam</option>
+                        <option value="Suara ombak, angin pantai, dan burung laut dari kejauhan.">Suasana pantai</option>
+                        <option value="Suara kendaraan berlalu, percakapan samar, dan ambience kota.">Suasana perkotaan</option>
+                        <option value="Suara percakapan pelan, cangkir dan peralatan makan, serta ambience kafe.">Suasana kafe</option>
+                        <option value="Suara alat memasak, air mengalir, dan aktivitas dapur.">Aktivitas memasak</option>
+                        <option value="Suara keyboard, klik tetikus, dan ambience ruang kerja.">Aktivitas bekerja</option>
+                        <option value="Suara napas natural dan gerakan tubuh saat berolahraga.">Aktivitas olahraga</option>
+                        <option value="Hanya musik latar, tanpa suara lingkungan tambahan.">Hanya musik</option>
+                        <option value="Tanpa musik dan tanpa tambahan efek suara.">Tanpa tambahan audio</option>
+                    </select>
+                    <label class="field-description">Musik / Suasana Audio — Detail Sendiri (bisa diedit)</label>
+                    <textarea id="audioDetails" placeholder="Pilih detail di atas atau tulis suara lingkungan yang diinginkan..."></textarea>
                 </div>
                 <div class="form-group">
                     <label>Tambahan Audio Sendiri (Opsional)</label>
-                    <textarea id="audioCustomDetails" placeholder="Tulis detail suara, instrumen, tempo, suasana, atau karakter suara yang diinginkan..."></textarea>
+                    <select id="audioCustomPreset">
+                        <option value="">Pilih tambahan audio</option>
+                        <option value="Gunakan suara karakter yang jernih, natural, dan terdengar dekat.">Suara karakter jernih</option>
+                        <option value="Tambahkan gema ruangan yang sangat halus dan realistis.">Gema ruangan halus</option>
+                        <option value="Gunakan musik latar instrumental dengan volume rendah agar suara utama tetap jelas.">Musik latar volume rendah</option>
+                        <option value="Gunakan efek suara transisi yang lembut dan tidak berlebihan.">Efek transisi lembut</option>
+                        <option value="Pertahankan suara lingkungan yang realistis tanpa efek berlebihan.">Ambience realistis</option>
+                    </select>
+                    <textarea id="audioCustomDetails" placeholder="Detail tambahan seperti instrumen, tempo, volume, efek suara, atau karakter suara..."></textarea>
                 </div>
             </section>
 
