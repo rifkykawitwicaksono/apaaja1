@@ -1820,6 +1820,24 @@ ${result.negative}
     );
 
     $("videoDuration")?.addEventListener("change", renderSceneEditor);
+    const presetPairs = [
+      ["dialoguePreset", "videoDialogue"],
+      ["audioDetailsPreset", "audioDetails"],
+      ["audioCustomPreset", "audioCustomDetails"]
+    ];
+    presetPairs.forEach(([presetId, fieldId]) => {
+      $(presetId)?.addEventListener("change", () => {
+        const preset = $(presetId), field = $(fieldId);
+        if (preset?.value && field) field.value = preset.value;
+      });
+    });
+    ["videoLocationPreset", "videoAtmospherePreset"].forEach((presetId) => {
+      $(presetId)?.addEventListener("change", () => {
+        const preset = $(presetId);
+        const field = $(presetId === "videoLocationPreset" ? "videoLocation" : "videoAtmosphere");
+        if (preset?.value && field) field.value = preset.value;
+      });
+    });
     $("cyclePhase")?.addEventListener("change", () => { renderCyclePhaseContext(); renderSceneEditor(); });
     renderCyclePhaseContext();
 
