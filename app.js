@@ -1092,6 +1092,7 @@
         else state.selectedActivityDetails.push(detail);
         saveFlowState();
         renderActivityDetailOptions();
+        renderSceneEditor();
       });
     });
     renderSelectedActivityDetails();
