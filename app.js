@@ -1333,7 +1333,7 @@
     const extra = details ? " Rangkaian tindakan: " + details + "." : "";
     const phaseData = getCyclePhaseData();
     const phaseHint = phaseData ? " Kondisi karakter: " + phaseData.mood + "." : "";
-    const duration = Number.parseInt(getValue("videoDuration", "12 seconds"), 10) || 12;
+    const duration = Number.parseInt(getValue("videoDuration", "5 seconds"), 10) || 12;
     const count = duration <= 10 ? 2 : 3;
     const templates = count === 2
       ? [
@@ -1392,7 +1392,7 @@
   }
 
   function getSceneTimings(duration, scenes) {
-    const total = Number.parseInt(duration, 10) || 12;
+    const total = Number.parseInt(duration, 10) || 5;
     const base = Math.floor(total / scenes.length);
     let cursor = 0;
     return scenes.map((scene, index) => {
@@ -1444,7 +1444,7 @@
 
   function buildScenePrompt(variation = 0) {
     const scenes = getSceneData();
-    const duration = getValue("videoDuration", "12 seconds");
+    const duration = getValue("videoDuration", "5 seconds");
     const timings = getSceneTimings(duration, scenes);
     const variationHints = [
       "subtle cinematic framing and restrained gestures",
@@ -1601,7 +1601,7 @@
 
       `Scene transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
 
-      `Clip duration: ${getValue("videoDuration", context.duration)}.`,
+      `Clip duration: ${getValue("videoDuration", "5 seconds")}.`,
       `Activity context: ${context.category}; ${context.activity}. Keep clothing, scene, camera, audio and clip settings coherent with this activity.`,
 
       phaseNote,
