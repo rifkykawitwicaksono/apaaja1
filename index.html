@@ -489,12 +489,14 @@
                 <div class="form-group">
                     <label>Durasi Klip</label>
                     <select id="videoDuration">
-                        <option value="10 seconds">10 detik</option>
-                        <option value="12 seconds" selected>12 detik</option>
-                        <option value="15 seconds">15 detik</option>
+                        <option value="5 seconds" selected>5 detik — Direkomendasikan</option>
+                        <option value="10 seconds">10 detik — Direkomendasikan</option>
+                        <option value="15 seconds">15 detik — Direkomendasikan</option>
+                        <option value="30 seconds">30 detik</option>
+                        <option value="60 seconds">60 detik</option>
                     </select>
                     <p class="field-description">
-                        Satu prompt menghasilkan instruksi untuk satu klip.
+                        Rekomendasi durasi: 5–15 detik. Pilihan 30 dan 60 detik tetap tersedia. AI Video Studio hanya menyusun prompt, bukan membuat file video.
                     </p>
                 </div>
 
@@ -642,7 +644,5 @@
 <script src="../apaaja/character.js"></script>
 <script src="../apaaja/storage.js"></script>
 <script src="app.js"></script>
-
-  <script src="huggingface-auth.js"></script>
 </body>
 </html>
