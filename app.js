@@ -698,20 +698,41 @@
       });
   }
 
+  const OPTION_LABELS_ID = {
+    "Polyester":"Poliester", "Spandex":"Spandeks", "Silk":"Sutra",
+    "Chiffon":"Sifon", "Organza":"Organza", "Tulle":"Tule",
+    "Lace":"Renda", "Viscose":"Viskosa", "Rib knit":"Rajut rib",
+    "Wool":"Wol", "Cashmere":"Kasmir", "Fleece":"Kain fleece",
+    "Leather":"Kulit", "Suede":"Kulit suede", "Nylon":"Nilon",
+    "Mesh":"Kain jaring", "Knit":"Rajut", "Crepe":"Krep",
+    "Floral":"Motif bunga", "Polkadot":"Titik-titik",
+    "Animal print":"Motif kulit hewan", "Camouflage":"Motif kamuflase",
+    "Tie-dye":"Ikat celup", "Paisley":"Motif paisley",
+    "Regular fit":"Potongan standar", "Slim fit":"Potongan ramping",
+    "Oversized":"Potongan longgar besar", "Loose fit":"Potongan longgar",
+    "Relaxed fit":"Potongan santai", "Body fit":"Mengikuti bentuk tubuh",
+    "Cropped":"Potongan pendek", "High waist":"Pinggang tinggi",
+    "Low waist":"Pinggang rendah", "Pleated":"Berlipit",
+    "Wrap style":"Model lilit", "Layered":"Berlapis",
+    "Straight cut":"Potongan lurus", "Wide leg":"Kaki lebar",
+    "Flared":"Melebar di bagian bawah", "Asymmetrical":"Tidak simetris",
+    "Tailored":"Potongan pas badan", "Casual":"Santai",
+    "Formal":"Resmi", "Sporty":"Gaya olahraga", "Vintage":"Klasik retro",
+    "Luxury":"Mewah", "Natural":"Alami"
+  };
+
   function selectHTML(field, options, current = "") {
     return `
       <select data-field="${field}">
         <option value="">Tidak ditentukan</option>
-
         ${options.map(option => `
           <option
             value="${escapeHTML(option)}"
             ${option === current ? "selected" : ""}
           >
-            ${escapeHTML(option)}
+            ${escapeHTML(OPTION_LABELS_ID[option] || option)}
           </option>
         `).join("")}
-
       </select>
     `;
   }
