@@ -1179,6 +1179,8 @@
       selectedActivityDetails: state.selectedActivityDetails,
       studioState,
       formFields,
+      scenes: getSceneData(),
+      sceneContext: getSceneContextKey(),
       savedAt: new Date().toISOString()
     });
   }
@@ -1379,10 +1381,29 @@
     });
   }
 
+  function getSceneContextKey() {
+    return JSON.stringify({
+      activity: state.selectedActivity || "",
+      details: state.selectedActivityDetails || [],
+      custom: getValue("activityCustomDetails", ""),
+      duration: getValue("videoDuration", "5 seconds"),
+      phase: getValue("cyclePhase", "")
+    });
+  }
+
+  let pendingRestoredScenes = Array.isArray(savedFlow.scenes) ? savedFlow.scenes : null;
+
   function renderSceneEditor() {
     const container = $("sceneEditor");
     if (!container) return;
-    const scenes = buildAutoSceneDescriptions();
+    const defaults = buildAutoSceneDescriptions();
+    const canRestore = pendingRestoredScenes &&
+      savedFlow.sceneContext === getSceneContextKey() &&
+      pendingRestoredScenes.length === defaults.length;
+    const scenes = canRestore
+      ? defaults.map((scene, index) => ({ ...scene, ...pendingRestoredScenes[index] }))
+      : defaults;
+    pendingRestoredScenes = null;
     container.innerHTML = scenes.map((scene, index) => `
       <div class="scene-card" data-scene-index="${index}">
         <h3>Adegan ${index + 1} <span class="field-description">(${scene.start}–${scene.end} detik)</span></h3>
