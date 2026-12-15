@@ -26,6 +26,22 @@
     editedFields: new Set()
   };
 
+  if (savedFlow.studioState && typeof savedFlow.studioState === "object") {
+    const restored = { ...savedFlow.studioState };
+    if (Array.isArray(restored.editedFields)) restored.editedFields = new Set(restored.editedFields);
+    Object.assign(state, restored);
+  }
+
+  function restoreVideoFormFields() {
+    const fields = savedFlow.formFields || {};
+    Object.entries(fields).forEach(([id, value]) => {
+      const element = $(id);
+      if (!element) return;
+      if (element.type === "checkbox") element.checked = Boolean(value);
+      else element.value = value ?? "";
+    });
+  }
+
   const sections = [
     "profil", "aktivitas", "fashion", "adegan",
     "kamera", "audio", "pengaturan", "hasil"
@@ -1152,10 +1168,18 @@
      SINKRONISASI KONTEKS ANTARKATEGORI
      ===================================================== */
   function saveFlowState() {
+    const formFields = {};
+    document.querySelectorAll("input[id], select[id], textarea[id]").forEach(element => {
+      formFields[element.id] = element.type === "checkbox" ? element.checked : element.value;
+    });
+    const studioState = { ...state, editedFields: Array.from(state.editedFields || []) };
     window.AIStudioStorage?.save("video_flow_state", {
       selectedActivityCategory: state.selectedActivityCategory,
       selectedActivity: state.selectedActivity,
-      selectedActivityDetails: state.selectedActivityDetails
+      selectedActivityDetails: state.selectedActivityDetails,
+      studioState,
+      formFields,
+      savedAt: new Date().toISOString()
     });
   }
 
@@ -1859,6 +1883,7 @@ ${result.negative}
      ===================================================== */
 
   function init() {
+    restoreVideoFormFields();
     initNavigation();
     initContextSync();
 
@@ -1927,7 +1952,13 @@ ${result.negative}
       downloadPrompts
     );
 
-    showSection(0);
+    // Simpan perubahan dari seluruh kontrol dan pilihan dinamis.
+    document.addEventListener("input", saveFlowState);
+    document.addEventListener("change", saveFlowState);
+    document.addEventListener("click", saveFlowState);
+    saveFlowState();
+
+    showSection(state.currentSection || 0);
 
     console.log(
       "AI Video Studio siap digunakan."
