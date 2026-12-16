@@ -753,6 +753,22 @@
     `;
   }
 
+  function selectWithCustomHTML(field, options, item) {
+    const customKey = field + "Custom";
+    const selected = item[field] || "";
+    const custom = item[customKey] || "";
+    return `
+      ${selectHTML(field, options, selected)}
+      <input
+        type="text"
+        data-field="${customKey}"
+        value="${escapeHTML(custom)}"
+        placeholder="Bebas / Tulis sendiri untuk ${field === "color" ? "warna" : field === "material" ? "bahan" : field === "pattern" ? "motif" : field === "cut" ? "potongan" : field}"
+        aria-label="Bebas atau tulis sendiri: ${field}"
+      >
+    `;
+  }
+
   function renderSelectedFashion() {
     const container = $("videoSelectedFashion");
 
@@ -773,22 +789,22 @@
 
           <div class="form-group">
             <label>Warna</label>
-            ${selectHTML("color", OPTIONS.colors, item.color)}
+            ${selectWithCustomHTML("color", OPTIONS.colors, item)}
           </div>
 
           <div class="form-group">
             <label>Bahan</label>
-            ${selectHTML("material", OPTIONS.materials, item.material)}
+            ${selectWithCustomHTML("material", OPTIONS.materials, item)}
           </div>
 
           <div class="form-group">
             <label>Motif</label>
-            ${selectHTML("pattern", OPTIONS.patterns, item.pattern)}
+            ${selectWithCustomHTML("pattern", OPTIONS.patterns, item)}
           </div>
 
           <div class="form-group">
             <label>Model / Potongan</label>
-            ${selectHTML("cut", OPTIONS.cuts, item.cut)}
+            ${selectWithCustomHTML("cut", OPTIONS.cuts, item)}
           </div>
 
           <div class="form-group">
@@ -908,27 +924,27 @@
 
             <div class="form-group">
               <label>Warna</label>
-              ${selectHTML("color", OPTIONS.colors, accessory.color)}
+              ${selectWithCustomHTML("color", OPTIONS.colors, accessory)}
             </div>
 
             <div class="form-group">
               <label>Bahan</label>
-              ${selectHTML("material", OPTIONS.materials, accessory.material)}
+              ${selectWithCustomHTML("material", OPTIONS.materials, accessory)}
             </div>
 
             <div class="form-group">
               <label>Bentuk</label>
-              ${selectHTML("shape", OPTIONS.shapes, accessory.shape)}
+              ${selectWithCustomHTML("shape", OPTIONS.shapes, accessory)}
             </div>
 
             <div class="form-group">
               <label>Ukuran</label>
-              ${selectHTML("size", OPTIONS.sizes, accessory.size)}
+              ${selectWithCustomHTML("size", OPTIONS.sizes, accessory)}
             </div>
 
             <div class="form-group">
               <label>Model</label>
-              ${selectHTML("model", OPTIONS.models, accessory.model)}
+              ${selectWithCustomHTML("model", OPTIONS.models, accessory)}
             </div>
 
             <button
@@ -1459,10 +1475,10 @@
     }
     const selected = state.selectedClothing.map(item => [
       item.name,
-      item.color && `${item.color} color`,
-      item.material && `${item.material} material`,
-      item.pattern && `${item.pattern} pattern`,
-      item.cut && `${item.cut} cut`,
+      (item.colorCustom || item.color) && `${item.colorCustom || item.color} color`,
+      (item.materialCustom || item.material) && `${item.materialCustom || item.material} material`,
+      (item.patternCustom || item.pattern) && `${item.patternCustom || item.pattern} pattern`,
+      (item.cutCustom || item.cut) && `${item.cutCustom || item.cut} cut`,
       item.custom
     ].filter(Boolean).join(", ")).join("; ");
     return selected + ". " + context.outfit;
@@ -1475,11 +1491,11 @@
 
     return state.selectedAccessories.map(item => [
       item.type,
-      item.color && `${item.color} color`,
-      item.material && `${item.material} material`,
-      item.shape && `${item.shape} shape`,
-      item.size && `${item.size} size`,
-      item.model && `${item.model} style`
+      (item.colorCustom || item.color) && `${item.colorCustom || item.color} color`,
+      (item.materialCustom || item.material) && `${item.materialCustom || item.material} material`,
+      (item.shapeCustom || item.shape) && `${item.shapeCustom || item.shape} shape`,
+      (item.sizeCustom || item.size) && `${item.sizeCustom || item.size} size`,
+      (item.modelCustom || item.model) && `${item.modelCustom || item.model} style`
     ].filter(Boolean).join(", ")).join("; ");
   }
 
