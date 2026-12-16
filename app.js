@@ -1413,15 +1413,15 @@
         </div>
         <div class="form-group">
           <label>Ekspresi (opsional)</label>
-          ${selectHTML("expression", EXPRESSIONS, "Ekspresi santai")}
+          ${selectHTML("expression", EXPRESSIONS, scene.expression || "Ekspresi santai")}
         </div>
         <div class="form-group">
           <label>Arah pandangan (opsional)</label>
-          ${selectHTML("gaze", GAZES, "Melihat ke arah aktivitas")}
+          ${selectHTML("gaze", GAZES, scene.gaze || "Melihat ke arah aktivitas")}
         </div>
         <div class="form-group">
           <label>Catatan tambahan (opsional)</label>
-          <textarea data-field="detail" rows="2" placeholder="Isi hanya jika ingin mengubah atau menambahkan sesuatu pada adegan ini."></textarea>
+          <textarea data-field="detail" rows="2" placeholder="Isi hanya jika ingin mengubah atau menambahkan sesuatu pada adegan ini.">${escapeHTML(scene.detail || "")}</textarea>
         </div>
       </div>
     `).join("");
