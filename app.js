@@ -741,6 +741,7 @@
     return `
       <select data-field="${field}">
         <option value="">Tidak ditentukan</option>
+        <option value="__custom__">Bebas / Tulis sendiri</option>
         ${options.map(option => `
           <option
             value="${escapeHTML(option)}"
@@ -837,7 +838,7 @@
             const update = () => {
               state.selectedClothing[index][
                 element.dataset.field
-              ] = element.value;
+              ] = element.value === "__custom__" ? "" : element.value;
             };
 
             element.addEventListener("change", update);
@@ -996,7 +997,7 @@
             const update = () => {
               state.selectedAccessories[index][
                 element.dataset.field
-              ] = element.value;
+              ] = element.value === "__custom__" ? "" : element.value;
             };
 
             element.addEventListener("change", update);
