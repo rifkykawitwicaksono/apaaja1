@@ -191,7 +191,15 @@
                         Belum ada pakaian dipilih.
                     </div>
                 </div>
-
+                <div class="form-group">
+                    <label>Pertukaran Pengaturan Pakaian</label>
+                    <p class="field-description">Ekspor pakaian dan aksesori terpilih sebagai JSON, lalu impor file tersebut di studio lainnya.</p>
+                    <div class="export-actions">
+                        <button id="export-wardrobe" class="secondary-button" type="button">Ekspor Pengaturan</button>
+                        <label class="secondary-button" for="import-wardrobe" style="display:inline-flex;align-items:center;cursor:pointer">Impor Pengaturan</label>
+                        <input id="import-wardrobe" type="file" accept="application/json,.json" hidden>
+                    </div>
+                </div>
                 <div class="form-group">
                     <label>Aksesori</label>
                     <textarea id="videoAccessories"
