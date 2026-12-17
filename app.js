@@ -1915,6 +1915,88 @@ ${result.negative}
     showNotice("File TXT berhasil diunduh.");
   }
 
+
+  function buildWardrobeTransferPayload() {
+    return {
+      format: "ai-studio-wardrobe",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      clothing: [],
+      accessories: []
+    };
+  }
+
+  function downloadWardrobeTransfer(clothing, accessories) {
+    const payload = buildWardrobeTransferPayload();
+    payload.clothing = clothing.map(item => ({
+      name: item.name || item.type || "",
+      color: item.color || "", colorCustom: item.colorCustom || "",
+      material: item.material || "", materialCustom: item.materialCustom || "",
+      pattern: item.pattern || "", patternCustom: item.patternCustom || "",
+      cut: item.cut || "", cutCustom: item.cutCustom || "",
+      custom: item.custom || ""
+    }));
+    payload.accessories = accessories.map(item => ({
+      name: item.name || item.type || "",
+      type: item.type || item.name || "",
+      color: item.color || "", colorCustom: item.colorCustom || "",
+      material: item.material || "", materialCustom: item.materialCustom || "",
+      detail: item.detail || "", shape: item.shape || "", shapeCustom: item.shapeCustom || "",
+      size: item.size || "", sizeCustom: item.sizeCustom || "",
+      model: item.model || "", modelCustom: item.modelCustom || ""
+    }));
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ai-studio-pengaturan-pakaian.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function readWardrobeTransfer(file, onImport) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || ""));
+        if (data.format !== "ai-studio-wardrobe" || data.version !== 1 ||
+            !Array.isArray(data.clothing) || !Array.isArray(data.accessories)) {
+          throw new Error("Format file tidak dikenali atau versinya tidak didukung.");
+        }
+        onImport(data);
+      } catch (error) {
+        alert("Gagal mengimpor pengaturan: " + error.message);
+      }
+    };
+    reader.onerror = () => alert("File tidak dapat dibaca.");
+    reader.readAsText(file);
+  }
+
+
+  function initWardrobeTransfer() {
+    $("export-wardrobe")?.addEventListener("click", () => {
+      downloadWardrobeTransfer(state.selectedClothing, state.selectedAccessories);
+    });
+    $("import-wardrobe")?.addEventListener("change", event => {
+      const file = event.target.files?.[0];
+      readWardrobeTransfer(file, data => {
+        state.selectedClothing = data.clothing.filter(x => x && x.name).map(x => ({...x}));
+        state.selectedAccessories = data.accessories.filter(x => x && (x.type || x.name)).map(x => ({
+          ...x, type: x.type || x.name
+        }));
+        renderFashionOptions();
+        renderSelectedFashion();
+        renderAccessories();
+        saveFlowState();
+        showNotice("Pengaturan pakaian dan aksesori berhasil diimpor.");
+      });
+      event.target.value = "";
+    });
+  }
+
   /* =====================================================
      INISIALISASI
      ===================================================== */
@@ -1923,6 +2005,7 @@ ${result.negative}
     restoreVideoFormFields();
     initNavigation();
     initContextSync();
+    initWardrobeTransfer();
 
     initCharacter();
 
