@@ -53,27 +53,15 @@
 
   const ACTIVITY_DATABASE = [
     {
-      name: "Aktivitas Rumah",
+      name: "Rutinitas Pagi",
       activities: [
         "Bangun tidur",
         "Merapikan tempat tidur",
-        "Memasak",
-        "Makan",
-        "Membersihkan rumah",
-        "Menonton televisi",
-        "Membaca buku",
-        "Bersantai"
-      ]
-    },
-    {
-      name: "Aktivitas Luar",
-      activities: [
-        "Berjalan santai",
-        "Berbelanja",
-        "Jalan-jalan",
-        "Mengunjungi taman",
-        "Naik kendaraan",
-        "Menikmati pemandangan"
+        "Mandi",
+        "Menyikat gigi",
+        "Beribadah atau berdoa",
+        "Sarapan",
+        "Minum air putih"
       ]
     },
     {
@@ -83,30 +71,60 @@
         "Mengetik di laptop",
         "Mengikuti rapat",
         "Belajar",
+        "Sekolah atau kuliah",
         "Membaca materi",
         "Presentasi",
         "Bekerja menggunakan laptop"
       ]
     },
     {
-      name: "Olahraga",
+      name: "Pekerjaan Rumah Tangga",
+      activities: [
+        "Memasak",
+        "Menyapu dan mengepel",
+        "Mencuci pakaian",
+        "Mencuci piring",
+        "Membersihkan rumah",
+        "Merapikan ruangan",
+        "Berbelanja kebutuhan rumah"
+      ]
+    },
+    {
+      name: "Makan & Istirahat",
+      activities: [
+        "Makan siang",
+        "Makan malam",
+        "Menyiapkan makanan",
+        "Minum air putih",
+        "Tidur siang",
+        "Bersantai",
+        "Tidur dan beristirahat"
+      ]
+    },
+    {
+      name: "Olahraga & Kesehatan",
       activities: [
         "Berjalan santai",
         "Berlari",
         "Yoga",
         "Peregangan tubuh",
         "Bersepeda",
-        "Fitness"
+        "Fitness",
+        "Berenang"
       ]
     },
     {
-      name: "Sosial & Hiburan",
+      name: "Sosial, Hobi & Hiburan",
       activities: [
-        "Nongkrong di kafe",
-        "Mengobrol",
+        "Mengobrol dengan keluarga",
         "Bertemu teman",
+        "Mengunjungi tetangga",
+        "Nongkrong di kafe",
+        "Membaca buku",
+        "Menonton televisi atau film",
+        "Bermain gim",
+        "Menekuni hobi",
         "Berfoto",
-        "Bermain",
         "Menikmati hiburan"
       ]
     },
@@ -114,11 +132,12 @@
       name: "Perjalanan & Liburan",
       activities: [
         "Berwisata",
-        "Berenang",
         "Beraktivitas di hotel",
         "Berjalan di pantai",
         "Menjelajahi tempat baru",
-        "Menikmati liburan"
+        "Menikmati liburan",
+        "Naik kendaraan",
+        "Menikmati pemandangan"
       ]
     }
   ];
