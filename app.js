@@ -23,6 +23,7 @@
     selectedAccessories: [],
     references: [],
     generatedResults: [],
+    storySlides: Array.isArray(savedFlow.storySlides) ? savedFlow.storySlides : [],
     editedFields: new Set()
   };
 
@@ -52,94 +53,65 @@
      ===================================================== */
 
   const ACTIVITY_DATABASE = [
-    {
-      name: "Rutinitas Pagi",
-      activities: [
-        "Bangun tidur",
-        "Merapikan tempat tidur",
-        "Mandi",
-        "Menyikat gigi",
-        "Beribadah atau berdoa",
-        "Sarapan",
-        "Minum air putih"
-      ]
-    },
-    {
-      name: "Pekerjaan & Pendidikan",
-      activities: [
-        "Bekerja",
-        "Mengetik di laptop",
-        "Mengikuti rapat",
-        "Belajar",
-        "Sekolah atau kuliah",
-        "Membaca materi",
-        "Presentasi",
-        "Bekerja menggunakan laptop"
-      ]
-    },
-    {
-      name: "Pekerjaan Rumah Tangga",
-      activities: [
-        "Memasak",
-        "Menyapu dan mengepel",
-        "Mencuci pakaian",
-        "Mencuci piring",
-        "Membersihkan rumah",
-        "Merapikan ruangan",
-        "Berbelanja kebutuhan rumah"
-      ]
-    },
-    {
-      name: "Makan & Istirahat",
-      activities: [
-        "Makan siang",
-        "Makan malam",
-        "Menyiapkan makanan",
-        "Minum air putih",
-        "Tidur siang",
-        "Bersantai",
-        "Tidur dan beristirahat"
-      ]
-    },
-    {
-      name: "Olahraga & Kesehatan",
-      activities: [
-        "Berjalan santai",
-        "Berlari",
-        "Yoga",
-        "Peregangan tubuh",
-        "Bersepeda",
-        "Fitness",
-        "Berenang"
-      ]
-    },
-    {
-      name: "Sosial, Hobi & Hiburan",
-      activities: [
-        "Mengobrol dengan keluarga",
-        "Bertemu teman",
-        "Mengunjungi tetangga",
-        "Nongkrong di kafe",
-        "Membaca buku",
-        "Menonton televisi atau film",
-        "Bermain gim",
-        "Menekuni hobi",
-        "Berfoto",
-        "Menikmati hiburan"
-      ]
-    },
-    {
-      name: "Perjalanan & Liburan",
-      activities: [
-        "Berwisata",
-        "Beraktivitas di hotel",
-        "Berjalan di pantai",
-        "Menjelajahi tempat baru",
-        "Menikmati liburan",
-        "Naik kendaraan",
-        "Menikmati pemandangan"
-      ]
-    }
+    { name: "Pagi Hari (Bangun hingga Berangkat)", activities: [
+      "Bangun tidur, mematikan alarm, menguap, dan meregangkan tubuh",
+      "Berdoa atau melaksanakan ibadah pagi",
+      "Buang air kecil/besar, mencuci muka, dan menyikat gigi",
+      "Minum segelas air putih hangat atau dingin",
+      "Merapikan tempat tidur, membuka jendela, dan menyalakan sirkulasi udara",
+      "Mengecek ponsel, notifikasi, pesan, atau berita pagi",
+      "Berolahraga ringan: jalan kaki, lari pagi, atau senam",
+      "Mandi, menyisir rambut, bercukur, dan memakai produk perawatan diri",
+      "Memilih pakaian, berpakaian, dan merapikan penampilan",
+      "Memasak atau menyiapkan sarapan dan minuman",
+      "Menyantap sarapan dan minum vitamin rutin",
+      "Memberi makan hewan peliharaan",
+      "Mengantar anak sekolah atau berpamitan kepada keluarga",
+      "Mengunci pintu rumah dan berangkat bekerja, berdagang, bertani, atau kuliah"
+    ]},
+    { name: "Siang Hari (Produktivitas & Istirahat)", activities: [
+      "Melaksanakan pekerjaan utama atau mengikuti kegiatan belajar",
+      "Berpikir, berdiskusi, menghadiri rapat, dan mengambil keputusan",
+      "Berinteraksi dengan rekan kerja, teman, pelanggan, atau masyarakat",
+      "Mengecek dan membalas pesan atau panggilan telepon",
+      "Mengisi daya ponsel atau perangkat elektronik",
+      "Beribadah siang",
+      "Makan siang dan minum air putih",
+      "Beristirahat, mengobrol santai, atau tidur siang singkat",
+      "Mengonsumsi camilan di sela kesibukan",
+      "Mengurus keperluan insidental, berbelanja, mengantre layanan, atau mengisi bahan bakar"
+    ]},
+    { name: "Sore Hari (Pulang & Urusan Rumah)", activities: [
+      "Perjalanan pulang dari tempat kerja atau sekolah",
+      "Bertegur sapa dengan tetangga atau orang sekitar rumah",
+      "Membersihkan rumah: menyapu, mengepel, mengelap debu, dan membuang sampah",
+      "Menyiram tanaman atau merawat pekarangan",
+      "Mencuci, menjemur, mengangkat, menyetrika, atau melipat pakaian",
+      "Merawat kendaraan atau memperbaiki barang rumah tangga ringan",
+      "Mandi sore dan berganti pakaian santai",
+      "Berolahraga sore atau bermain bersama anak dan keluarga",
+      "Menerima paket belanjaan atau tamu",
+      "Berbelanja bahan masakan dan menyiapkan makan malam"
+    ]},
+    { name: "Malam Hari (Keluarga, Santai & Tidur)", activities: [
+      "Menyalakan lampu teras, menutup jendela, dan mengunci rumah",
+      "Beribadah petang atau malam",
+      "Makan malam bersama keluarga",
+      "Mencuci piring, membersihkan kompor, dan merapikan dapur",
+      "Mendampingi anak belajar atau mengerjakan pekerjaan rumah",
+      "Mengatur keuangan harian dan membayar tagihan",
+      "Menonton film, membaca buku, mendengarkan musik, bermain gim, atau media sosial",
+      "Mengobrol santai dengan pasangan dan anggota keluarga",
+      "Mempersiapkan pakaian, tas, dan perlengkapan untuk esok hari",
+      "Memeriksa keamanan rumah, kompor, keran, dan listrik",
+      "Skincare malam, menyikat gigi, dan merawat kuku",
+      "Berdoa sebelum tidur, mematikan lampu, berbaring, dan tidur"
+    ]},
+    { name: "Aktivitas Biologis & Mental (Sepanjang Hari)", activities: [
+      "Bernapas, berkedip, dan mencerna makanan secara alami",
+      "Menunjukkan emosi: senang, lelah, tertawa, mengeluh, atau menghela napas",
+      "Melamun, mengingat pengalaman, dan merencanakan sesuatu"
+    ]}
   ];
 
   const CYCLE_PHASE_DATA = {
@@ -1216,6 +1188,7 @@
       studioState,
       formFields,
       scenes: getSceneData(),
+      storySlides: state.storySlides,
       sceneContext: getSceneContextKey(),
       savedAt: new Date().toISOString()
     });
@@ -1551,7 +1524,7 @@
      PROMPT UTAMA
      ===================================================== */
 
-  function buildMainPrompt(variation = 0) {
+  function buildMainPrompt(variation = 0, continuityNote = "") {
     const context = getActivityContext();
     const phase = getValue("cyclePhase");
 
@@ -1677,8 +1650,8 @@
       "",
 
       "CONTINUITY:",
-
-      "Maintain the same face, eyes, nose, lips, skin tone, hair, body proportions, clothes, accessories, location and lighting from beginning to end.",
+      "Maintain the same character identity, facial features, body proportions and visual style. Preserve story facts from the previous clip. Do not restart the day or repeat completed actions unless explicitly selected.",
+      continuityNote,
 
       `Scene transition: ${getValue("sceneTransition", "Transisi halus dan natural")}.`,
 
@@ -1713,35 +1686,81 @@
 
   function generatePrompts() {
     if (!state.selectedActivity) {
-      showNotice(
-        "Pilih aktivitas karakter terlebih dahulu."
-      );
-
+      showNotice("Pilih aktivitas karakter terlebih dahulu.");
       showSection(1);
-
       return;
     }
 
-    const count = Number(
-      getValue("videoVariations", "3")
-    );
+    const count = Number(getValue("videoVariations", "1"));
+    const previous = state.storySlides[state.storySlides.length - 1] || null;
+    const slideNumber = state.storySlides.length + 1;
+    const continuityNote = previous
+      ? [
+          "PREVIOUS CLIP CONTINUITY — THIS IS THE NEXT CLIP IN THE SAME STORY:",
+          `Previous clip ${previous.number}: ${previous.category} — ${previous.activity}.`,
+          `Previous clip ending state: ${previous.endingState || "Continue naturally from the final moment of the previous clip."}`,
+          `New manually selected activity: ${state.selectedActivityCategory} — ${state.selectedActivity}.`,
+          "Begin this clip from the previous clip's ending state. Carry forward the same character, day, timeline, relevant location and already-established objects. Make the transition physically and temporally plausible. Do not repeat the previous activity; show the newly selected activity. Only change clothes or location when the new activity reasonably requires it."
+        ].join(" ")
+      : "STORY START: This is the first clip in a new continuous daily-life story. Establish a believable starting time, location and character state.";
 
-    state.generatedResults = Array.from(
-      { length: count },
-      (_, index) => ({
-        number: index + 1,
-        main: buildMainPrompt(index),
-        negative: buildNegativePrompt()
-      })
-    );
+    const results = Array.from({ length: count }, (_, index) => ({
+      number: index + 1,
+      main: buildMainPrompt(index, continuityNote),
+      negative: buildNegativePrompt()
+    }));
 
+    const slide = {
+      number: slideNumber,
+      category: state.selectedActivityCategory,
+      activity: state.selectedActivity,
+      details: [...state.selectedActivityDetails],
+      endingState: `The clip ends after ${state.selectedActivity.toLowerCase()}. Preserve the character's resulting posture, objects and environment as the starting context for the next manually selected activity.`,
+      main: results[0].main,
+      negative: results[0].negative,
+      createdAt: new Date().toISOString()
+    };
+    state.storySlides.push(slide);
+    state.generatedResults = results;
     renderPromptResults();
-
-    showNotice(
-      `${count} variasi prompt berhasil dibuat.`
-    );
+    renderStoryTimeline();
+    saveFlowState();
+    showNotice(`Slide ${slideNumber} berhasil ditambahkan ke cerita.`);
   }
 
+  function startNewStory() {
+    if (!state.storySlides.length) {
+      showNotice("Belum ada cerita yang perlu direset.");
+      return;
+    }
+    if (!window.confirm("Mulai cerita baru? Riwayat slide saat ini akan dihapus.")) return;
+    state.storySlides = [];
+    state.generatedResults = [];
+    renderPromptResults();
+    renderStoryTimeline();
+    saveFlowState();
+    showNotice("Cerita baru dimulai. Pilih kegiatan pertama secara manual.");
+  }
+
+  function renderStoryTimeline() {
+    const container = $("videoStoryTimeline");
+    if (!container) return;
+    if (!state.storySlides.length) {
+      container.innerHTML = '<p class="empty-message">Belum ada slide. Pilih aktivitas secara manual, lalu buat prompt pertama.</p>';
+      return;
+    }
+    container.innerHTML = state.storySlides.map((slide, index) => `
+      <article class="prompt-result">
+        <h3>Slide ${slide.number} · ${escapeHTML(slide.activity)}</h3>
+        <p class="field-description">${escapeHTML(slide.category)} · ${new Date(slide.createdAt).toLocaleString("id-ID")}</p>
+        <p>${escapeHTML(slide.main)}</p>
+        <button type="button" class="prompt-copy" data-story-copy="${index}">Salin prompt slide ini</button>
+      </article>
+    `).join("");
+    container.querySelectorAll("[data-story-copy]").forEach(button => {
+      button.addEventListener("click", () => copyText(state.storySlides[Number(button.dataset.storyCopy)].main));
+    });
+  }
   /* =====================================================
      TAMPILKAN HASIL
      ===================================================== */
@@ -2076,11 +2095,10 @@ ${result.negative}
     });
     $("cyclePhase")?.addEventListener("change", () => { renderCyclePhaseContext(); renderSceneEditor(); });
     renderCyclePhaseContext();
+    renderStoryTimeline();
 
-    $("generateVideoPrompt")?.addEventListener(
-      "click",
-      generatePrompts
-    );
+    $("generateVideoPrompt")?.addEventListener("click", generatePrompts);
+    $("startNewVideoStory")?.addEventListener("click", startNewStory);
 
     $("copyAllVideoPrompts")?.addEventListener(
       "click",
