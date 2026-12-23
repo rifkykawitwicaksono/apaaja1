@@ -500,11 +500,10 @@
                         <option value="5 seconds" selected>5 detik — Direkomendasikan</option>
                         <option value="10 seconds">10 detik — Direkomendasikan</option>
                         <option value="15 seconds">15 detik — Direkomendasikan</option>
-                        <option value="30 seconds">30 detik</option>
-                        <option value="60 seconds">60 detik</option>
+                        
                     </select>
                     <p class="field-description">
-                        Rekomendasi durasi: 5–15 detik. Pilihan 30 dan 60 detik tetap tersedia. AI Video Studio hanya menyusun prompt, bukan membuat file video.
+                        Rekomendasi durasi: 5–15 detik. Maksimal durasi klip adalah 15 detik. AI Video Studio hanya menyusun prompt, bukan membuat file video.
                     </p>
                 </div>
 
@@ -614,10 +613,16 @@
                         dirangkai menjadi instruksi video berbahasa Inggris.
                     </p>
                     <button id="generateVideoPrompt" class="primary-button">
-                        Buat Prompt Video
+                        Buat Prompt / Slide Berikutnya
                     </button>
                 </div>
 
+                <div class="form-group story-continuity-panel">
+                    <h3>Rangkaian Cerita / Slide</h3>
+                    <p class="field-description">Pilih kegiatan secara manual setiap kali membuat slide. Prompt baru akan membawa konteks dari slide sebelumnya. Maksimal 15 detik per klip.</p>
+                    <div id="videoStoryTimeline"></div>
+                    <button id="startNewVideoStory" type="button" class="secondary-button">Mulai Cerita Baru</button>
+                </div>
                 <div id="videoPromptResults"></div>
 
                 <div class="export-actions">
