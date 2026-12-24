@@ -33,6 +33,10 @@
     Object.assign(state, restored);
   }
 
+  // Hasil prompt hanya berlaku untuk sesi halaman saat ini.
+  // Riwayat slide tetap disimpan agar cerita bisa dilanjutkan setelah refresh.
+  state.generatedResults = [];
+
   function restoreVideoFormFields() {
     const fields = savedFlow.formFields || {};
     Object.entries(fields).forEach(([id, value]) => {
@@ -1753,7 +1757,7 @@
       <article class="prompt-result">
         <h3>Slide ${slide.number} · ${escapeHTML(slide.activity)}</h3>
         <p class="field-description">${escapeHTML(slide.category)} · ${new Date(slide.createdAt).toLocaleString("id-ID")}</p>
-        <p>${escapeHTML(slide.main)}</p>
+        <p class="field-description">${escapeHTML(slide.endingState || "Adegan selesai. Slide berikutnya akan melanjutkan dari konteks ini.")}</p>
         <button type="button" class="prompt-copy" data-story-copy="${index}">Salin prompt slide ini</button>
       </article>
     `).join("");
@@ -2095,6 +2099,7 @@ ${result.negative}
     });
     $("cyclePhase")?.addEventListener("change", () => { renderCyclePhaseContext(); renderSceneEditor(); });
     renderCyclePhaseContext();
+    renderPromptResults();
     renderStoryTimeline();
 
     $("generateVideoPrompt")?.addEventListener("click", generatePrompts);
